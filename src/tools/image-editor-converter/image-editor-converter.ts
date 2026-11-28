@@ -9,6 +9,7 @@ import {
   singleFile,
   type PreviewUrl,
 } from '../../services/files'
+import { toolStyles } from '../../theme/tool-styles'
 import {
   aspectRatio,
   changeSizeMode,
@@ -244,12 +245,31 @@ export class ImageEditorConverter extends LitElement {
       aria-busy=${this.busy}
     >
       <h1 id="title">${t('tools.image.title')}</h1>
-      <p class="hint" id="input-help">${t('image.inputHelp')}</p>
+      <p class="description" id="input-help">${t('image.inputHelp')}</p>
       <div
         class="drop"
-        @dragover=${(event: DragEvent) => event.preventDefault()}
+        @dragover=${(event: DragEvent) => {
+          event.preventDefault()
+          const zone = event.currentTarget as HTMLElement
+          zone.toggleAttribute(
+            'data-dragging',
+            !this.busy &&
+              (event.dataTransfer?.types.includes('Files') ?? false),
+          )
+        }}
+        @dragleave=${(event: DragEvent) => {
+          const zone = event.currentTarget as HTMLElement
+          if (
+            event.relatedTarget instanceof Node &&
+            zone.contains(event.relatedTarget)
+          )
+            return
+          zone.removeAttribute('data-dragging')
+        }}
         @drop=${(event: DragEvent) => {
           event.preventDefault()
+          const zone = event.currentTarget as HTMLElement
+          zone.removeAttribute('data-dragging')
           void this.read(event.dataTransfer?.files ?? null)
         }}
       >
@@ -407,12 +427,16 @@ export class ImageEditorConverter extends LitElement {
                 </fieldset>
                 <div class="actions">
                   <wa-button
+                    class="generate"
                     variant="brand"
                     ?disabled=${this.busy}
                     @click=${this.generate}
                     >${t('image.generate')}</wa-button
                   >
-                  <wa-button ?disabled=${this.busy} @click=${this.reset}
+                  <wa-button
+                    appearance="plain"
+                    ?disabled=${this.busy}
+                    @click=${this.reset}
                     >${t('image.reset')}</wa-button
                   >
                 </div>
@@ -420,7 +444,7 @@ export class ImageEditorConverter extends LitElement {
             </div>`
           : ''
       }
-      ${!this.formats || this.busy ? html`<p role="status">${t('image.processing')}</p>` : ''}
+      ${!this.formats || this.busy ? html`<p class="hint" role="status">${t('image.processing')}</p>` : ''}
       <div id="error">
         ${this.error ? html`<p class="error" role="alert">${t(this.error)}</p>` : ''}
       </div>
@@ -428,7 +452,7 @@ export class ImageEditorConverter extends LitElement {
         this.result
           ? html`<section class="result" aria-labelledby="result-title">
               <h2 id="result-title">${t('image.result')}</h2>
-              <p role="status">
+              <p class="result-summary" role="status">
                 ${formatNames[this.result.format]} · ${this.result.width} ×
                 ${this.result.height} px · ${this.bytes(this.result.blob.size)}
               </p>
@@ -454,178 +478,250 @@ export class ImageEditorConverter extends LitElement {
             ? html`<p class="hint">${t('image.needsGenerate')}</p>`
             : ''
       }
-      ${this.notice ? html`<p role="status">${t(this.notice)}</p>` : ''}
+      ${this.notice ? html`<p class="hint" role="status">${t(this.notice)}</p>` : ''}
       <p class="hint">${t('image.limitations')}</p>
     </section>`
   }
-  static styles = css`
-    :host {
-      display: block;
-      color: var(--app-text);
-    }
-    .tool {
-      padding: 32px;
-      border: 1px solid var(--app-border);
-      border-radius: var(--app-radius-lg);
-      background: var(--app-surface);
-      box-shadow: var(--app-shadow);
-    }
-    h1 {
-      margin: 0 0 16px;
-    }
-    h2 {
-      font-size: 1.15rem;
-      margin: 24px 0 16px;
-    }
-    .hint {
-      color: var(--app-muted);
-      line-height: 1.6;
-      font-size: 0.875rem;
-    }
-    .drop {
-      border: 2px dashed var(--app-border);
-      border-radius: var(--app-radius-md);
-      padding: 16px;
-    }
-    .workspace {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 24px;
-    }
-    section,
-    dd,
-    fieldset {
-      min-width: 0;
-    }
-    dl {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      gap: 8px 16px;
-    }
-    dt {
-      color: var(--app-muted);
-    }
-    dd {
-      margin: 0;
-      overflow-wrap: anywhere;
-    }
-    fieldset {
-      border: 1px solid var(--app-border);
-      border-radius: var(--app-radius-md);
-      margin: 16px 0;
-      padding: 16px;
-    }
-    legend {
-      font-weight: 600;
-    }
-    label {
-      display: block;
-      margin: 12px 0 8px;
-    }
-    input,
-    select {
-      box-sizing: border-box;
-      max-width: 100%;
-      border: 1px solid var(--app-border);
-      border-radius: 8px;
-      background: var(--app-surface);
-      color: var(--app-text);
-      padding: 10px;
-      font: inherit;
-    }
-    input:not([type='checkbox']),
-    select {
-      width: 100%;
-    }
-    input[type='file'] {
-      padding: 8px 0;
-      border: 0;
-    }
-    .dimensions {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 12px;
-    }
-    .check {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    input[type='checkbox'] {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--app-brand);
-    }
-    .colors {
-      display: flex;
-      gap: 8px;
-    }
-    .colors input[type='color'] {
-      width: 64px;
-      height: 44px;
-      flex-shrink: 0;
-      padding: 4px;
-    }
-    :is(input, select):focus-visible {
-      outline: 2px solid var(--app-brand);
-      outline-offset: 2px;
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 16px 0;
-    }
-    .preview {
-      border: 1px solid var(--app-border);
-      border-radius: var(--app-radius-md);
-      padding: 8px;
-      background-color: var(--app-surface);
-      background-image: conic-gradient(
-        var(--app-border) 25%,
-        transparent 0 50%,
-        var(--app-border) 0 75%,
-        transparent 0
-      );
-      background-size: 20px 20px;
-      text-align: center;
-    }
-    img {
-      display: block;
-      max-width: 100%;
-      max-height: 480px;
-      width: auto;
-      height: auto;
-      margin: auto;
-      object-fit: contain;
-    }
-    .error {
-      border: 1px solid var(--app-brand);
-      border-radius: 8px;
-      padding: 12px;
-      color: var(--app-text);
-      background: var(--app-brand-soft);
-    }
-    .result {
-      border-top: 1px solid var(--app-border);
-      margin-top: 24px;
-      overflow-wrap: anywhere;
-    }
-    @media (max-width: 700px) {
+  static styles = [
+    toolStyles,
+    css`
+      h2 {
+        font-size: 1.15rem;
+        margin: 24px 0 16px;
+      }
+      .description,
+      .hint,
+      .error {
+        overflow-wrap: anywhere;
+        word-break: keep-all;
+      }
+      .hint {
+        color: var(--tool-muted);
+        line-height: 1.6;
+        font-size: 0.875rem;
+      }
       .tool {
+        --image-border: color-mix(
+          in srgb,
+          var(--tool-surface),
+          var(--tool-text) 16%
+        );
+      }
+      .drop {
+        border: 2px dashed
+          color-mix(in srgb, var(--tool-field), var(--tool-text) 28%);
+        border-radius: 16px;
         padding: 16px;
+        background: var(--tool-field);
+      }
+      .drop p {
+        margin: 0;
+      }
+      .drop:focus-within,
+      .drop[data-dragging] {
+        border-color: var(--tool-focus);
+      }
+      .drop[data-dragging] {
+        background: color-mix(
+          in srgb,
+          var(--tool-field),
+          var(--tool-primary) 12%
+        );
       }
       .workspace {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 24px;
+      }
+      section,
+      dd,
+      fieldset {
+        min-width: 0;
       }
       dl {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 4px;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 8px 16px;
+      }
+      dt {
+        color: var(--tool-muted);
       }
       dd {
-        margin-bottom: 8px;
+        margin: 0;
+        overflow-wrap: anywhere;
       }
-    }
-  `
+      fieldset {
+        border: 1px solid var(--image-border);
+        border-radius: 16px;
+        margin: 16px 0;
+        padding: 16px;
+      }
+      legend {
+        font-weight: 600;
+      }
+      label {
+        margin: 12px 0 8px;
+      }
+      input,
+      select {
+        box-sizing: border-box;
+        max-width: 100%;
+        color: var(--tool-text);
+        font: inherit;
+      }
+      input:not([type='checkbox'], [type='file']),
+      select {
+        width: 100%;
+        min-height: 44px;
+        padding: 10px;
+        border: 1px solid transparent;
+        border-radius: 14px;
+        background: var(--tool-field);
+      }
+      input[type='file'] {
+        width: 100%;
+        font-size: 0.875rem;
+      }
+      input::file-selector-button {
+        min-height: 44px;
+        margin-inline-end: 8px;
+        padding: 6px 12px;
+        border: 1px solid var(--image-border);
+        border-radius: 12px;
+        background: var(--tool-surface);
+        color: var(--tool-text);
+        font: inherit;
+        cursor: pointer;
+      }
+      input:not(:disabled)::file-selector-button:hover {
+        background: color-mix(
+          in srgb,
+          var(--tool-surface),
+          var(--tool-text) 8%
+        );
+      }
+      input:disabled,
+      select:disabled {
+        opacity: 0.65;
+      }
+      .dimensions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 12px;
+      }
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 400;
+      }
+      input[type='checkbox'] {
+        width: 18px;
+        height: 18px;
+        flex: none;
+        accent-color: var(--tool-primary);
+      }
+      .colors {
+        display: flex;
+        gap: 8px;
+      }
+      .colors input[type='text'] {
+        min-width: 0;
+        font-family: ui-monospace, monospace;
+      }
+      .colors input[type='color'] {
+        width: 64px;
+        height: 44px;
+        flex-shrink: 0;
+        padding: 4px;
+      }
+      :is(input, select):focus-visible {
+        outline: 2px solid var(--tool-focus);
+        outline-offset: 3px;
+      }
+      .target,
+      .result-summary {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .comparison {
+        color: var(--tool-muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 16px 0;
+      }
+      .actions
+        wa-button:not([variant='brand'], [disabled]):hover::part(button) {
+        background: color-mix(in srgb, var(--tool-field), var(--tool-text) 8%);
+      }
+      .generate {
+        --wa-color-brand-fill-loud: light-dark(
+          var(--tool-primary),
+          color-mix(in srgb, var(--tool-primary), var(--tool-surface) 16%)
+        );
+      }
+      .preview {
+        border: 1px solid var(--image-border);
+        border-radius: 16px;
+        padding: 8px;
+        background-color: var(--tool-surface);
+        background-image: conic-gradient(
+          var(--image-border) 25%,
+          transparent 0 50%,
+          var(--image-border) 0 75%,
+          transparent 0
+        );
+        background-size: 20px 20px;
+        forced-color-adjust: none;
+      }
+      img {
+        display: block;
+        max-width: 100%;
+        max-height: 480px;
+        width: auto;
+        height: auto;
+        margin: auto;
+        object-fit: contain;
+      }
+      .result {
+        border-top: 1px solid var(--image-border);
+        margin-top: 24px;
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 700px) {
+        .tool {
+          padding: 16px;
+        }
+        .workspace {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 0;
+        }
+        dl {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 4px;
+        }
+        dd {
+          margin-bottom: 8px;
+        }
+      }
+      @media (forced-colors: active) {
+        .drop,
+        fieldset,
+        .preview,
+        input:not([type='checkbox'], [type='file']),
+        input::file-selector-button,
+        select {
+          border-color: ButtonText;
+        }
+        .drop:focus-within,
+        .drop[data-dragging] {
+          border-color: Highlight;
+        }
+      }
+    `,
+  ]
 }
