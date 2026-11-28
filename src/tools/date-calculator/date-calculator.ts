@@ -4,6 +4,7 @@ import '@awesome.me/webawesome/dist/components/button/button.js'
 import { subscribeToLocale, t } from '../../i18n/i18n'
 import type { TranslationKey } from '../../i18n/en'
 import { copyText } from '../../services/clipboard'
+import { toolStyles } from '../../theme/tool-styles'
 import {
   calculateDate,
   dateDifference,
@@ -109,7 +110,7 @@ export class DateCalculator extends LitElement {
     const result = this.resultText()
     return html`<section class="tool" aria-labelledby="title">
       <h1 id="title">${t('tools.dateCalculator.title')}</h1>
-      <p class="hint">${t('date.hint')}</p>
+      <p class="description">${t('date.hint')}</p>
       <label
         >${t('date.mode')}<select
           .value=${this.mode}
@@ -179,7 +180,7 @@ export class DateCalculator extends LitElement {
               <p class="hint">${t('date.rule')}</p>
             `
       }
-      <wa-button variant="brand" @click=${this.calculate}
+      <wa-button class="calculate" variant="brand" @click=${this.calculate}
         >${t('date.calculate')}</wa-button
       >
       ${this.error ? html`<p class="error" role="alert">${t(errorKeys[this.error])}</p>` : ''}
@@ -192,84 +193,111 @@ export class DateCalculator extends LitElement {
             </div>`
           : ''
       }
-      ${this.notice ? html`<p role="status">${t(this.notice === 'copied' ? 'status.copied' : 'status.copyFailed')}</p>` : ''}
+      ${this.notice ? html`<p class="hint" role="status">${t(this.notice === 'copied' ? 'status.copied' : 'status.copyFailed')}</p>` : ''}
     </section>`
   }
-  static styles = css`
-    :host {
-      display: block;
-      color: var(--app-text);
-    }
-    .tool {
-      padding: 32px;
-      border: 1px solid var(--app-border);
-      border-radius: var(--app-radius-lg);
-      background: var(--app-surface);
-      box-shadow: var(--app-shadow);
-    }
-    label {
-      display: block;
-      margin: 16px 0;
-      font-weight: 600;
-    }
-    input:not([type='checkbox']),
-    select {
-      display: block;
-      box-sizing: border-box;
-      width: 100%;
-      margin-top: 8px;
-      padding: 10px;
-      border: 1px solid var(--app-border);
-      border-radius: var(--app-radius-md);
-      background: var(--app-surface);
-      color: var(--app-text);
-      font: inherit;
-    }
-    input:focus-visible,
-    select:focus-visible {
-      outline: 2px solid var(--app-brand);
-      outline-offset: 2px;
-    }
-    .grid,
-    .units {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-    }
-    .units {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-    .check {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .hint {
-      color: var(--app-muted);
-      font-size: 0.875rem;
-    }
-    .error {
-      color: var(--app-text);
-      border: 1px solid var(--app-border);
-      padding: 12px;
-    }
-    .result {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 8px;
-    }
-    @media (max-width: 700px) {
-      .tool {
-        padding: 16px;
+  static styles = [
+    toolStyles,
+    css`
+      label {
+        margin: 16px 0;
+      }
+      input:not([type='checkbox']),
+      select {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 44px;
+        margin-top: 8px;
+        padding: 10px;
+        border: 1px solid transparent;
+        border-radius: 14px;
+        background: var(--tool-field);
+        color: var(--tool-text);
+        font: inherit;
+        font-weight: 400;
+      }
+      input {
+        font-variant-numeric: tabular-nums;
+      }
+      input::placeholder {
+        color: var(--tool-muted);
+        opacity: 1;
+      }
+      input:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--tool-focus);
+        outline-offset: 3px;
       }
       .grid,
       .units {
+        display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .units {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .check input {
+        accent-color: var(--tool-primary);
+      }
+      .hint {
+        color: var(--tool-muted);
+        font-size: 0.875rem;
+        line-height: 1.5;
+      }
+      .calculate {
+        --wa-color-brand-fill-loud: light-dark(
+          var(--tool-primary),
+          color-mix(in srgb, var(--tool-primary), var(--tool-surface) 16%)
+        );
       }
       .result {
-        grid-template-columns: 1fr;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: end;
+        gap: 8px;
       }
-    }
-  `
+      .result input {
+        min-height: 48px;
+        background: color-mix(
+          in srgb,
+          var(--tool-field),
+          var(--tool-primary) 6%
+        );
+        font-weight: 600;
+      }
+      .result wa-button {
+        margin-bottom: 16px;
+      }
+      .result wa-button:hover::part(button) {
+        background: color-mix(in srgb, var(--tool-field), var(--tool-text) 8%);
+      }
+      @media (max-width: 700px) {
+        .tool {
+          padding: 16px;
+        }
+        .units {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .result {
+          grid-template-columns: 1fr;
+        }
+        .result wa-button {
+          margin-bottom: 0;
+        }
+      }
+      @media (forced-colors: active) {
+        input:not([type='checkbox']),
+        select {
+          border-color: ButtonText;
+        }
+      }
+    `,
+  ]
 }
