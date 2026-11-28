@@ -8,6 +8,7 @@ import css from 'highlight.js/lib/languages/css'
 import bash from 'highlight.js/lib/languages/bash'
 import python from 'highlight.js/lib/languages/python'
 import sql from 'highlight.js/lib/languages/sql'
+import yaml from 'highlight.js/lib/languages/yaml'
 
 for (const [name, grammar] of Object.entries({
   javascript,
@@ -18,6 +19,7 @@ for (const [name, grammar] of Object.entries({
   bash,
   python,
   sql,
+  yaml,
 })) {
   hljs.registerLanguage(name, grammar)
 }
