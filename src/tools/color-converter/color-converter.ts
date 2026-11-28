@@ -264,6 +264,11 @@ export class ColorConverter extends LitElement {
         .row {
           grid-template-columns: 1fr;
         }
+        .results label {
+          flex-direction: column;
+          align-items: stretch;
+          white-space: normal;
+        }
       }
       @media (forced-colors: active) {
         input,
