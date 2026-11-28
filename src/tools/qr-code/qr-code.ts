@@ -5,6 +5,7 @@ import { subscribeToLocale, t } from '../../i18n/i18n'
 import type { TranslationKey } from '../../i18n/en'
 import { copyText } from '../../services/clipboard'
 import { downloadBlob, readImagePixels } from '../../services/files'
+import { toolStyles } from '../../theme/tool-styles'
 import { createQr, decodeQr, safeUrl } from './qr-code.core'
 
 @customElement('qr-code-tool')
@@ -125,9 +126,8 @@ export class QrCodeTool extends LitElement {
     const url = this.result === null ? null : safeUrl(this.result)
     return html`<section class="tool" aria-labelledby="title">
       <h1 id="title">${t('tools.qr.title')}</h1>
-      <div class="actions" role="group" aria-label=${t('qr.mode')}>
+      <div class="actions modes" role="group" aria-label=${t('qr.mode')}>
         <wa-button
-          variant=${this.mode === 'generate' ? 'brand' : 'neutral'}
           aria-pressed=${this.mode === 'generate'}
           @click=${() => {
             this.mode = 'generate'
@@ -136,7 +136,6 @@ export class QrCodeTool extends LitElement {
           >${t('qr.generate')}</wa-button
         >
         <wa-button
-          variant=${this.mode === 'read' ? 'brand' : 'neutral'}
           aria-pressed=${this.mode === 'read'}
           @click=${() => {
             this.mode = 'read'
@@ -171,9 +170,12 @@ export class QrCodeTool extends LitElement {
                 <option value="1024">1024 × 1024</option>
               </select>
               <div class="actions">
-                <wa-button variant="brand" @click=${this.generate}
+                <wa-button
+                  class="generate"
+                  variant="brand"
+                  @click=${this.generate}
                   >${t('qr.generateAction')}</wa-button
-                ><wa-button @click=${this.reset}
+                ><wa-button appearance="plain" @click=${this.reset}
                   >${t('actions.reset')}</wa-button
                 >
               </div>
@@ -200,13 +202,31 @@ export class QrCodeTool extends LitElement {
           : html`
               <div
                 class="drop"
-                @dragover=${(e: DragEvent) => e.preventDefault()}
-                @drop=${(e: DragEvent) => {
-                  e.preventDefault()
-                  void this.read(e.dataTransfer?.files ?? null)
+                @dragover=${(event: DragEvent) => {
+                  event.preventDefault()
+                  const zone = event.currentTarget as HTMLElement
+                  zone.toggleAttribute(
+                    'data-dragging',
+                    event.dataTransfer?.types.includes('Files') ?? false,
+                  )
+                }}
+                @dragleave=${(event: DragEvent) => {
+                  const zone = event.currentTarget as HTMLElement
+                  if (
+                    event.relatedTarget instanceof Node &&
+                    zone.contains(event.relatedTarget)
+                  )
+                    return
+                  zone.removeAttribute('data-dragging')
+                }}
+                @drop=${(event: DragEvent) => {
+                  event.preventDefault()
+                  const zone = event.currentTarget as HTMLElement
+                  zone.removeAttribute('data-dragging')
+                  void this.read(event.dataTransfer?.files ?? null)
                 }}
               >
-                <p>${t('qr.drop')}</p>
+                <p class="hint">${t('qr.drop')}</p>
                 <label for="file">${t('qr.file')}</label
                 ><input
                   id="file"
@@ -219,7 +239,7 @@ export class QrCodeTool extends LitElement {
                   }}
                 />
               </div>
-              ${this.busy ? html`<p role="status">${t('qr.processing')}</p>` : ''}
+              ${this.busy ? html`<p class="hint" role="status">${t('qr.processing')}</p>` : ''}
               ${
                 this.result !== null
                   ? html`<label for="result">${t('qr.result')}</label
@@ -236,97 +256,172 @@ export class QrCodeTool extends LitElement {
                   : ''
               }
               <div class="actions">
-                <wa-button @click=${this.reset}
+                <wa-button appearance="plain" @click=${this.reset}
                   >${t('actions.reset')}</wa-button
                 >
               </div>
             `
       }
       ${this.error ? html`<p class="error" role="alert">${t(this.error)}</p>` : ''}
-      ${this.notice ? html`<p role="status">${t(this.notice)}</p>` : ''}
+      ${this.notice ? html`<p class="hint" role="status">${t(this.notice)}</p>` : ''}
     </section>`
   }
-  static styles = css`
-    :host {
-      display: block;
-      color: var(--app-text);
-    }
-    .tool {
-      padding: 32px;
-      border: 1px solid var(--app-border);
-      border-radius: var(--app-radius-lg);
-      background: var(--app-surface);
-      box-shadow: var(--app-shadow);
-    }
-    h1 {
-      margin: 0 0 24px;
-    }
-    label {
-      display: block;
-      margin: 20px 0 8px;
-      font-weight: 600;
-    }
-    textarea,
-    select,
-    input {
-      box-sizing: border-box;
-      max-width: 100%;
-      color: var(--app-text);
-      background: var(--app-surface);
-      font: inherit;
-    }
-    textarea {
-      width: 100%;
-      min-height: 130px;
-      padding: 12px;
-      border: 1px solid var(--app-border);
-      border-radius: var(--app-radius-md);
-      resize: vertical;
-    }
-    select {
-      padding: 8px;
-      border: 1px solid var(--app-border);
-      border-radius: var(--app-radius-md);
-    }
-    :is(textarea, select, input, a):focus-visible {
-      outline: 2px solid var(--app-brand);
-      outline-offset: 2px;
-    }
-    .actions {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 16px 0;
-    }
-    .drop {
-      border: 2px dashed var(--app-border);
-      border-radius: var(--app-radius-md);
-      padding: 16px;
-      margin-top: 20px;
-    }
-    .drop label {
-      margin-top: 12px;
-    }
-    .preview img {
-      display: block;
-      max-width: 100%;
-      height: auto;
-      background: white;
-    }
-    .error {
-      padding: 12px;
-      border-radius: 8px;
-      background: #fee2e2;
-      color: #991b1b;
-    }
-    a {
-      color: var(--app-brand);
-    }
-    @media (max-width: 700px) {
-      .tool {
-        padding: 16px;
+  static styles = [
+    toolStyles,
+    css`
+      h1 {
+        margin-bottom: 24px;
       }
-    }
-  `
+      label {
+        margin: 20px 0 8px;
+      }
+      textarea {
+        min-height: 130px;
+        padding: 12px;
+        overflow-wrap: anywhere;
+      }
+      textarea[readonly] {
+        background: color-mix(
+          in srgb,
+          var(--tool-field),
+          var(--tool-primary) 6%
+        );
+      }
+      select,
+      input[type='file'] {
+        box-sizing: border-box;
+        max-width: 100%;
+        color: var(--tool-text);
+        font: inherit;
+      }
+      select {
+        min-height: 44px;
+        padding: 8px;
+        border: 1px solid transparent;
+        border-radius: 14px;
+        background: var(--tool-field);
+      }
+      input[type='file'] {
+        font-size: 0.875rem;
+      }
+      :is(select, input, a):focus-visible {
+        outline: 2px solid var(--tool-focus);
+        outline-offset: 3px;
+      }
+      .actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 16px 0;
+      }
+      .actions:not(.modes)
+        wa-button:not([variant='brand']):hover::part(button) {
+        background: color-mix(in srgb, var(--tool-field), var(--tool-text) 8%);
+      }
+      .modes wa-button::part(button) {
+        border-color: var(--app-border);
+        background: var(--tool-surface);
+      }
+      .modes wa-button[aria-pressed='false']:hover::part(button) {
+        background: var(--tool-field);
+      }
+      .modes wa-button[aria-pressed='true']::part(button) {
+        border-color: var(--tool-focus);
+        background: color-mix(
+          in srgb,
+          var(--tool-field),
+          var(--tool-primary) 12%
+        );
+      }
+      .generate {
+        --wa-color-brand-fill-loud: light-dark(
+          var(--tool-primary),
+          color-mix(in srgb, var(--tool-primary), var(--tool-surface) 16%)
+        );
+      }
+      .drop {
+        border: 2px dashed
+          color-mix(in srgb, var(--tool-field), var(--tool-text) 28%);
+        border-radius: 16px;
+        padding: 16px;
+        margin-top: 20px;
+        background: var(--tool-field);
+      }
+      .drop:focus-within,
+      .drop[data-dragging] {
+        border-color: var(--tool-focus);
+      }
+      .drop[data-dragging] {
+        background: color-mix(
+          in srgb,
+          var(--tool-field),
+          var(--tool-primary) 12%
+        );
+      }
+      .drop label {
+        margin-top: 12px;
+      }
+      .drop .hint {
+        margin: 0;
+      }
+      input::file-selector-button {
+        min-height: 44px;
+        margin-inline-end: 8px;
+        padding: 6px 12px;
+        border: 1px solid var(--app-border);
+        border-radius: 12px;
+        background: var(--tool-surface);
+        color: var(--tool-text);
+        font: inherit;
+        cursor: pointer;
+      }
+      input::file-selector-button:hover {
+        background: color-mix(
+          in srgb,
+          var(--tool-surface),
+          var(--tool-text) 8%
+        );
+      }
+      .hint,
+      .error {
+        overflow-wrap: anywhere;
+        word-break: keep-all;
+      }
+      .hint {
+        color: var(--tool-muted);
+        font-size: 0.875rem;
+        line-height: 1.5;
+      }
+      .preview img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        background: white;
+        forced-color-adjust: none;
+      }
+      a {
+        color: light-dark(var(--tool-primary), var(--tool-focus));
+      }
+      @media (max-width: 700px) {
+        .tool {
+          padding: 16px;
+        }
+      }
+      @media (forced-colors: active) {
+        select,
+        .drop,
+        input::file-selector-button,
+        .modes wa-button::part(button) {
+          border-color: ButtonText;
+        }
+        .modes wa-button[aria-pressed='true']::part(button),
+        .drop:focus-within,
+        .drop[data-dragging] {
+          border-color: Highlight;
+        }
+      }
+    `,
+  ]
 }
