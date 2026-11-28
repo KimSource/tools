@@ -73,6 +73,8 @@ Local Tools는 **넉넉하고 차분하지만, 입력과 결과는 빠르게 읽
 
 테두리는 기본적으로 투명하게 두되 포커스는 2px outline과 3px offset으로 표시한다. 결과는 선택·복사할 수 있게 유지하고, 긴 내용 때문에 페이지 전체가 가로로 넘치지 않게 한다.
 
+체크박스는 네이티브 `input[type='checkbox']`를 `label.check`로 감싼다. 라벨에 최소 24px 높이를 확보하고, 18px 정사각형의 테두리와 체크 표시로 선택 여부를 구분한다. 선택 상태는 브랜드 배경과 흰색 체크로 표시하고, 비활성 상태에도 체크 표시를 유지한다. 강제 색상 모드에서는 브라우저의 기본 체크박스 모양과 시스템 포커스 색상을 사용한다.
+
 ### 피드백
 
 오류는 전용 배경·텍스트색과 구체적인 안내를 함께 제공하고 `role="alert"`로 알린다. 복사·다운로드 상태는 `role="status"`로 전달한다. 색만으로 상태를 구분하지 않는다. 새 문자열은 [ko/en i18n](../src/i18n/types.ts)의 타입이 지정된 key로 관리한다.
@@ -102,7 +104,7 @@ export class ExampleTool extends LitElement {
 }
 ```
 
-공유 스타일은 `.tool`, `.description`, `.error`, `.result-actions span`과 `h1`, `label`, `textarea`, `wa-button`을 대상으로 한다. 사용하는 도구의 Shadow DOM 전체에 적용되므로 기존 마크업과 충돌을 확인한다.
+공유 스타일은 `.tool`, `.description`, `.check`, `.error`, `.result-actions span`과 `h1`, `label`, `input[type='checkbox']`, `textarea`, `wa-button`을 대상으로 한다. 사용하는 도구의 Shadow DOM 전체에 적용되므로 기존 마크업과 충돌을 확인한다.
 
 CSS custom properties는 Shadow DOM 안으로 상속되지만, 전역 `wa-button::part(button)` 선택자가 다른 Lit 컴포넌트 내부의 버튼까지 관통하지는 않는다. 따라서 `::part()` 규칙은 공유 `CSSResult`로 각 도구에 포함한다. Web Awesome의 지원 part 이름은 설치된 버전에서 확인한다.
 

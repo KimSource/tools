@@ -45,6 +45,53 @@ export const toolStyles = css`
     margin: 0 0 12px;
     font-weight: 600;
   }
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-block-size: 24px;
+    font-weight: 400;
+  }
+  input[type='checkbox'] {
+    box-sizing: border-box;
+    flex: none;
+    inline-size: 18px;
+    block-size: 18px;
+    margin: 0;
+  }
+  input[type='checkbox']:focus-visible {
+    outline: 2px solid var(--tool-focus);
+    outline-offset: 3px;
+  }
+  @media (forced-colors: none) {
+    input[type='checkbox'] {
+      appearance: none;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 1px solid var(--tool-muted);
+      border-radius: 4px;
+      background: var(--tool-surface);
+    }
+    input[type='checkbox']:checked {
+      border-color: var(--tool-primary);
+      background: var(--tool-primary);
+      color: var(--wa-color-brand-on-loud);
+    }
+    input[type='checkbox']:checked::after {
+      content: '';
+      inline-size: 4px;
+      block-size: 8px;
+      border: solid currentColor;
+      border-width: 0 2px 2px 0;
+      transform: translateY(-1px) rotate(45deg);
+    }
+    input[type='checkbox']:disabled {
+      border-color: var(--tool-muted);
+      background: var(--tool-field);
+      color: var(--tool-muted);
+    }
+  }
   textarea {
     display: block;
     box-sizing: border-box;
@@ -115,6 +162,9 @@ export const toolStyles = css`
     }
   }
   @media (forced-colors: active) {
+    input[type='checkbox']:focus-visible {
+      outline-color: Highlight;
+    }
     textarea,
     wa-button::part(button) {
       border: 1px solid ButtonText;

@@ -238,14 +238,6 @@ export class DateCalculator extends LitElement {
       .units {
         grid-template-columns: repeat(4, minmax(0, 1fr));
       }
-      .check {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      .check input {
-        accent-color: var(--tool-primary);
-      }
       .hint {
         color: var(--tool-muted);
         font-size: 0.875rem;
