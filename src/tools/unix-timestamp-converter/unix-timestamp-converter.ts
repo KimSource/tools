@@ -3,6 +3,7 @@ import { customElement, state } from 'lit/decorators.js'
 import '@awesome.me/webawesome/dist/components/button/button.js'
 import { subscribeToLocale, t, getLocale } from '../../i18n/i18n'
 import { copyText } from '../../services/clipboard'
+import { toolStyles } from '../../theme/tool-styles'
 import {
   dateToMilliseconds,
   formatTimestampSeconds,
@@ -154,93 +155,106 @@ export class UnixTimestampConverter extends LitElement {
       ${this.notice ? html`<p class="hint" role="status">${t(this.notice === 'copied' ? 'status.copied' : 'status.copyFailed')}</p>` : ''}
     </section>`
   }
-  static styles = css`
-    :host {
-      display: block;
-      color: var(--app-text);
-    }
-    .tool {
-      padding: 32px;
-      border: 1px solid var(--app-border);
-      border-radius: var(--app-radius-lg);
-      background: var(--app-surface);
-      box-shadow: var(--app-shadow);
-    }
-    .eyebrow {
-      color: var(--app-brand);
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-    }
-    h1 {
-      margin: 12px 0 24px;
-    }
-    .panels {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 24px;
-    }
-    label {
-      display: block;
-      margin: 12px 0 8px;
-      font-weight: 600;
-    }
-    input,
-    select {
-      box-sizing: border-box;
-      border: 1px solid var(--app-border);
-      border-radius: var(--app-radius-md);
-      background: var(--app-surface);
-      color: var(--app-text);
-      padding: 10px;
-      font: inherit;
-    }
-    input {
-      display: block;
-      width: 100%;
-      margin-top: 8px;
-    }
-    input:focus-visible,
-    select:focus-visible {
-      outline: 2px solid var(--app-brand);
-      outline-offset: 2px;
-    }
-    .hint {
-      color: var(--app-muted);
-      font-size: 0.875rem;
-    }
-    .actions {
-      margin-top: 24px;
-    }
-    .results {
-      margin-top: 24px;
-    }
-    .result {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: end;
-      gap: 8px;
-    }
-    .result label {
-      min-width: 0;
-      margin: 8px 0 0;
-    }
-    .error {
-      padding: 12px;
-      border-radius: 8px;
-      background: #fee2e2;
-      color: #991b1b;
-    }
-    @media (max-width: 700px) {
-      .tool {
-        padding: 16px;
+  static styles = [
+    toolStyles,
+    css`
+      .eyebrow {
+        margin: 0 0 8px;
+        color: var(--tool-muted);
+        font-size: 0.875rem;
+      }
+      h1 {
+        margin-bottom: 24px;
       }
       .panels {
-        grid-template-columns: 1fr;
+        --wa-color-brand-fill-loud: light-dark(
+          var(--tool-primary),
+          color-mix(in srgb, var(--tool-primary), var(--tool-surface) 16%)
+        );
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+      }
+      label {
+        margin: 12px 0 8px;
+      }
+      input,
+      select {
+        box-sizing: border-box;
+        max-width: 100%;
+        min-height: 44px;
+        border: 1px solid transparent;
+        border-radius: 14px;
+        background: var(--tool-field);
+        color: var(--tool-text);
+        padding: 10px;
+        font: inherit;
+      }
+      input {
+        display: block;
+        width: 100%;
+        margin-top: 8px;
+        font-variant-numeric: tabular-nums;
+      }
+      input::placeholder {
+        color: var(--tool-muted);
+        opacity: 1;
+      }
+      input:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--tool-focus);
+        outline-offset: 3px;
+      }
+      .hint {
+        color: var(--tool-muted);
+        font-size: 0.875rem;
+        line-height: 1.5;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      .actions,
+      .results {
+        margin-top: 24px;
       }
       .result {
-        grid-template-columns: 1fr;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: end;
+        gap: 8px;
       }
-    }
-  `
+      .result label {
+        min-width: 0;
+        margin: 8px 0 0;
+      }
+      .result input {
+        min-height: 48px;
+        background: color-mix(
+          in srgb,
+          var(--tool-field),
+          var(--tool-primary) 6%
+        );
+        font:
+          600 0.875rem/1.5 ui-monospace,
+          monospace;
+      }
+      wa-button:not([variant='brand']):hover::part(button) {
+        background: color-mix(in srgb, var(--tool-field), var(--tool-text) 8%);
+      }
+      @media (max-width: 700px) {
+        .tool {
+          padding: 16px;
+        }
+        .panels,
+        .result {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (forced-colors: active) {
+        input,
+        select {
+          border-color: ButtonText;
+        }
+      }
+    `,
+  ]
 }
