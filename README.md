@@ -104,7 +104,7 @@
 ### Markdown Preview
 
 - Markdown을 입력하며 표와 코드 하이라이팅을 실시간 미리보기하고 원문을 `.md` 파일로 다운로드
-- JavaScript, TypeScript, JSON, HTML/XML, CSS, Bash, Python, SQL 코드 강조
+- JavaScript, TypeScript, JSON, HTML/XML, CSS, Bash, Python, SQL, YAML (`yaml`, `yml`) 코드 강조
 - 원시 HTML은 텍스트로 표시하며 이미지는 자동으로 불러오지 않음
 - 절대 HTTP·HTTPS 링크만 사용자가 선택해 새 탭에서 열 수 있음
 

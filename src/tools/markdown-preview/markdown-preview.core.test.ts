@@ -11,6 +11,10 @@ describe('Markdown preview', () => {
     expect(result).toContain('😀')
     expect(result).toContain('hljs-keyword')
   })
+  it.each(['yaml', 'yml'])('highlights YAML in %s code blocks', (language) => {
+    const result = renderMarkdown(`\`\`\`${language}\nname: build\n\`\`\``)
+    expect(result).toContain('<span class="hljs-attr">name:</span>')
+  })
   it('escapes raw HTML and unknown or unlabelled code', () => {
     const result = renderMarkdown(
       '<img src=x onerror=alert(1)>\n\n```unknown\n<script>alert(1)</script>\n```\n\n```\n<b>\n```',

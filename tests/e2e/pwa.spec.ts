@@ -412,18 +412,19 @@ test('opens Markdown preview for the first time offline', async ({
   ).toBeVisible()
   await context.setOffline(true)
   await page.goto('/tools/#/markdown-preview')
-  await page
-    .getByLabel('Markdown input')
-    .fill('| A | B |\n| - | - |\n| 1 | 2 |\n\n```js\nconst x = 1\n```')
+  const input =
+    '| A | B |\n| - | - |\n| 1 | 2 |\n\n```js\nconst x = 1\n```\n\n```yaml\nname: build\n```'
+  await page.getByLabel('Markdown input').fill(input)
   await expect(page.locator('markdown-preview-tool table')).toBeVisible()
   await expect(page.locator('markdown-preview-tool .hljs-keyword')).toHaveText(
     'const',
   )
+  await expect(page.locator('markdown-preview-tool .hljs-attr')).toHaveText(
+    'name:',
+  )
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Download', exact: true }).click()
-  expect(await readFile((await (await download).path())!, 'utf8')).toContain(
-    'const x = 1',
-  )
+  expect(await readFile((await (await download).path())!, 'utf8')).toBe(input)
 })
 
 test('opens and converts time zones on the first offline visit', async ({
