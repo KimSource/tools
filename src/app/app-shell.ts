@@ -163,13 +163,11 @@ export class AppShell extends LitElement {
                 ${filteredTools.map(
                   (tool) =>
                     html`<article class="tool-card" data-tool-id=${tool.id}>
-                      <span class="tool-icon">{ }</span>
+                      <span class="tool-icon" aria-hidden="true">{ }</span>
                       <h3>${t(tool.titleKey)}</h3>
                       <p>${t(tool.descriptionKey)}</p>
                       ${this.offlineReady.has(tool.id) ? html`<p class="tool-availability">${t('tools.offlineReady')}</p>` : ''}
-                      <wa-button
-                        variant="brand"
-                        @click=${() => navigate(tool.id)}
+                      <wa-button @click=${() => navigate(tool.id)}
                         >${t('actions.open')}</wa-button
                       >
                     </article>`,
@@ -248,13 +246,14 @@ export class AppShell extends LitElement {
       padding: 72px 0;
     }
     .intro {
+      --home-field: light-dark(#f3f4f6, #2b2e34);
+      --home-accent: light-dark(#2563eb, #83afff);
       max-width: 800px;
     }
     .eyebrow {
-      color: var(--app-brand);
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
+      color: var(--home-accent);
+      font-size: 0.875rem;
+      font-weight: 600;
     }
     h1 {
       margin: 12px 0 16px;
@@ -262,15 +261,24 @@ export class AppShell extends LitElement {
       line-height: 1.05;
       letter-spacing: -0.05em;
     }
-    h2 {
+    .intro h1 {
+      font-size: clamp(2rem, 6vw, 3.75rem);
+      line-height: 1.12;
+      letter-spacing: -0.04em;
+      word-break: keep-all;
+    }
+    .intro h2 {
       margin-top: 56px;
     }
     .description,
     .tool-card p {
       color: var(--app-muted);
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+      word-break: keep-all;
     }
     .tool-availability {
-      color: var(--app-brand) !important;
+      color: var(--app-brand);
       font-size: 0.875rem;
       font-weight: 600;
     }
@@ -279,13 +287,18 @@ export class AppShell extends LitElement {
       gap: 8px;
       margin-bottom: 24px;
     }
+    .filters > label,
+    legend {
+      font-weight: 600;
+    }
     input[type='search'] {
       box-sizing: border-box;
       width: 100%;
+      min-height: 52px;
       padding: 12px;
       border: 1px solid var(--app-border);
-      border-radius: var(--app-radius-md);
-      background: var(--app-surface);
+      border-radius: 14px;
+      background: var(--home-field);
       color: var(--app-text);
       font: inherit;
     }
@@ -311,18 +324,28 @@ export class AppShell extends LitElement {
       display: block;
       padding: 8px 12px;
       border: 1px solid var(--app-border);
-      border-radius: var(--app-radius-md);
+      border-radius: 14px;
+      background: var(--app-surface);
       cursor: pointer;
     }
+    .category-option input:not(:checked) + span:hover {
+      background: var(--home-field);
+    }
     .category-option input:checked + span {
-      background: var(--app-brand-soft);
-      color: var(--app-brand);
-      border-color: var(--app-brand);
+      background: color-mix(
+        in srgb,
+        var(--app-surface),
+        var(--home-accent) 12%
+      );
+      color: var(--app-text);
+      border-color: var(--home-accent);
+      font-weight: 600;
     }
     .category-option input:focus-visible + span,
-    input[type='search']:focus-visible {
-      outline: 2px solid var(--app-brand);
-      outline-offset: 2px;
+    input[type='search']:focus-visible,
+    .intro wa-button::part(button):focus-visible {
+      outline: 2px solid var(--home-accent);
+      outline-offset: 3px;
     }
     .empty {
       color: var(--app-muted);
@@ -337,7 +360,19 @@ export class AppShell extends LitElement {
       border: 1px solid var(--app-border);
       border-radius: var(--app-radius-lg);
       background: var(--app-surface);
-      box-shadow: var(--app-shadow);
+    }
+    .tool-card h3 {
+      margin: 16px 0 8px;
+      font-size: 1.125rem;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+    .tool-card p {
+      margin: 0 0 12px;
+    }
+    .tool-card .tool-availability {
+      color: var(--app-muted);
+      font-weight: 400;
     }
     .tool-icon {
       display: grid;
@@ -345,14 +380,35 @@ export class AppShell extends LitElement {
       width: 44px;
       height: 44px;
       border-radius: var(--app-radius-md);
-      background: var(--app-brand-soft);
-      color: var(--app-brand);
+      background: var(--home-field);
+      color: var(--app-muted);
       font-family: ui-monospace, monospace;
+    }
+    .intro wa-button::part(button) {
+      min-height: 44px;
+      padding-inline: 16px;
+      border-radius: var(--app-radius-md);
+      background: var(--home-field);
+      color: var(--app-text);
+      font-weight: 600;
+    }
+    .intro wa-button:hover::part(button) {
+      background: color-mix(in srgb, var(--home-field), var(--app-text) 8%);
     }
     @media (max-width: 600px) {
       .main {
         width: min(100% - 32px, 1120px);
         padding: 40px 0;
+      }
+    }
+    @media (forced-colors: active) {
+      .intro wa-button::part(button) {
+        border-color: ButtonText;
+      }
+      .category-option input:checked + span {
+        background: Highlight;
+        color: HighlightText;
+        border-color: Highlight;
       }
     }
   `
