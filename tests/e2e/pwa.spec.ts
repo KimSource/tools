@@ -67,6 +67,59 @@ test('loads the manifest and works offline after the service worker is ready', a
 }`)
 })
 
+test('shows header icons and changes settings while offline', async ({
+  page,
+  context,
+}) => {
+  await context.route('https://ka-f.fontawesome.com/**', (route) =>
+    route.abort(),
+  )
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('/tools/')
+  await expect(
+    page
+      .locator('[data-tool-id="json-formatter"]')
+      .getByText('Available offline', { exact: true }),
+  ).toBeVisible()
+  await context.setOffline(true)
+  await page.reload()
+
+  const header = page.locator('app-header')
+  const triggerIcon = (name: string) =>
+    header.locator(`wa-button[aria-label="${name}"] wa-icon svg path`)
+  await expect(triggerIcon('Language')).toBeVisible()
+  const themeIcon = triggerIcon('Theme')
+  await expect(themeIcon).toBeVisible()
+  const sunPath = await themeIcon.getAttribute('d')
+
+  // The moon icon is first rendered after the browser goes offline.
+  await header.getByRole('button', { name: 'Theme' }).click()
+  const darkItem = header.getByRole('menuitem', { name: 'Dark' })
+  await darkItem.click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(themeIcon).not.toHaveAttribute('d', sunPath!)
+  await expect(themeIcon).toBeVisible()
+  await expect
+    .poll(() =>
+      themeIcon.evaluate((path) => {
+        const { color, fill } = getComputedStyle(path)
+        return fill === color
+      }),
+    )
+    .toBe(true)
+
+  await header.getByRole('button', { name: 'Theme' }).click()
+  await expect(darkItem.locator('wa-icon svg path')).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  await header.getByRole('button', { name: 'Language' }).click()
+  const koreanItem = header.getByRole('menuitem', { name: '한국어' })
+  await koreanItem.click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ko')
+  await header.getByRole('button', { name: '언어' }).click()
+  await expect(koreanItem.locator('wa-icon svg path')).toBeVisible()
+})
+
 test('does not use an old tool cache when the current tool asset is missing', async ({
   page,
 }) => {
