@@ -180,7 +180,7 @@ export class DateCalculator extends LitElement {
               <p class="hint">${t('date.rule')}</p>
             `
       }
-      <wa-button class="calculate" variant="brand" @click=${this.calculate}
+      <wa-button variant="brand" @click=${this.calculate}
         >${t('date.calculate')}</wa-button
       >
       ${this.error ? html`<p class="error" role="alert">${t(errorKeys[this.error])}</p>` : ''}
@@ -250,12 +250,6 @@ export class DateCalculator extends LitElement {
         color: var(--tool-muted);
         font-size: 0.875rem;
         line-height: 1.5;
-      }
-      .calculate {
-        --wa-color-brand-fill-loud: light-dark(
-          var(--tool-primary),
-          color-mix(in srgb, var(--tool-primary), var(--tool-surface) 16%)
-        );
       }
       .result {
         display: grid;

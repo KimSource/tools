@@ -167,10 +167,6 @@ export class UnixTimestampConverter extends LitElement {
         margin-bottom: 24px;
       }
       .panels {
-        --wa-color-brand-fill-loud: light-dark(
-          var(--tool-primary),
-          color-mix(in srgb, var(--tool-primary), var(--tool-surface) 16%)
-        );
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 24px;

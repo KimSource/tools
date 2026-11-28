@@ -170,10 +170,7 @@ export class QrCodeTool extends LitElement {
                 <option value="1024">1024 × 1024</option>
               </select>
               <div class="actions">
-                <wa-button
-                  class="generate"
-                  variant="brand"
-                  @click=${this.generate}
+                <wa-button variant="brand" @click=${this.generate}
                   >${t('qr.generateAction')}</wa-button
                 ><wa-button appearance="plain" @click=${this.reset}
                   >${t('actions.reset')}</wa-button
@@ -332,12 +329,6 @@ export class QrCodeTool extends LitElement {
           in srgb,
           var(--tool-field),
           var(--tool-primary) 12%
-        );
-      }
-      .generate {
-        --wa-color-brand-fill-loud: light-dark(
-          var(--tool-primary),
-          color-mix(in srgb, var(--tool-primary), var(--tool-surface) 16%)
         );
       }
       .drop {

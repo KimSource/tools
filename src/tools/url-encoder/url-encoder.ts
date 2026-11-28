@@ -217,10 +217,6 @@ export class UrlEncoderTool extends LitElement {
         margin: 0;
       }
       .transform {
-        --wa-color-brand-fill-loud: light-dark(
-          var(--tool-primary),
-          color-mix(in srgb, var(--tool-primary), var(--tool-surface) 16%)
-        );
         margin-top: 20px;
       }
       @media (max-width: 720px) {

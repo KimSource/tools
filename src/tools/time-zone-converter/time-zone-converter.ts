@@ -315,7 +315,7 @@ export class TimeZoneConverter extends LitElement {
             </fieldset>`
           : nothing
       }
-      <wa-button class="convert" variant="brand" @click=${this.calculate}
+      <wa-button variant="brand" @click=${this.calculate}
         >${t('tz.convert')}</wa-button
       >
       ${this.error ? html`<p class="error" role="alert">${t(this.error === 'gap' ? 'tz.gap' : this.error === 'none' ? 'tz.none' : 'tz.invalid')}</p>` : nothing}
@@ -435,12 +435,6 @@ export class TimeZoneConverter extends LitElement {
       }
       .offsets input {
         accent-color: var(--tool-primary);
-      }
-      .convert {
-        --wa-color-brand-fill-loud: light-dark(
-          var(--tool-primary),
-          color-mix(in srgb, var(--tool-primary), var(--tool-surface) 16%)
-        );
       }
       .results li {
         padding: 4px 12px;

@@ -168,7 +168,7 @@ export class RandomStringGenerator extends LitElement {
         />${t('random.require')}</label
       >
       <div class="actions">
-        <wa-button class="generate" variant="brand" @click=${this.run}
+        <wa-button variant="brand" @click=${this.run}
           >${t('random.generate')}</wa-button
         ><wa-button ?disabled=${!this.output} @click=${this.copy}
           >${t('actions.copy')}</wa-button
@@ -268,12 +268,6 @@ export class RandomStringGenerator extends LitElement {
         flex-wrap: wrap;
         gap: 8px;
         margin: 24px 0;
-      }
-      .generate {
-        --wa-color-brand-fill-loud: light-dark(
-          var(--tool-primary),
-          color-mix(in srgb, var(--tool-primary), var(--tool-surface) 16%)
-        );
       }
       wa-button:not([variant='brand'], [disabled]):hover::part(button) {
         background: color-mix(in srgb, var(--tool-field), var(--tool-text) 8%);

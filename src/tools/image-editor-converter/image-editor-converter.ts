@@ -427,7 +427,6 @@ export class ImageEditorConverter extends LitElement {
                 </fieldset>
                 <div class="actions">
                   <wa-button
-                    class="generate"
                     variant="brand"
                     ?disabled=${this.busy}
                     @click=${this.generate}
@@ -657,12 +656,6 @@ export class ImageEditorConverter extends LitElement {
       .actions
         wa-button:not([variant='brand'], [disabled]):hover::part(button) {
         background: color-mix(in srgb, var(--tool-field), var(--tool-text) 8%);
-      }
-      .generate {
-        --wa-color-brand-fill-loud: light-dark(
-          var(--tool-primary),
-          color-mix(in srgb, var(--tool-primary), var(--tool-surface) 16%)
-        );
       }
       .preview {
         border: 1px solid var(--image-border);
