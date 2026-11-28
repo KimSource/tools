@@ -3,6 +3,7 @@ import { customElement, state } from 'lit/decorators.js'
 import '@awesome.me/webawesome/dist/components/button/button.js'
 import { subscribeToLocale, t } from '../../i18n/i18n'
 import { copyText } from '../../services/clipboard'
+import { toolStyles } from '../../theme/tool-styles'
 import {
   characterSets,
   generateStrings,
@@ -83,7 +84,7 @@ export class RandomStringGenerator extends LitElement {
     return html`<section class="tool" aria-labelledby="title">
       <p class="eyebrow">${t('random.eyebrow')}</p>
       <h1 id="title">${t('tools.random.title')}</h1>
-      <p class="hint">${t('random.hint')}</p>
+      <p class="description">${t('random.hint')}</p>
       <div class="numbers">
         <div>
           <label for="length">${t('random.length')}</label
@@ -137,7 +138,9 @@ export class RandomStringGenerator extends LitElement {
                     : this.selected.filter((item) => item !== kind)
                   this.invalidate()
                 }}
-              />${t(labels[kind])}${kind === 'special' ? html` <code>${characterSets.special}</code>` : ''}</label
+              /><span
+                >${t(labels[kind])}${kind === 'special' ? html` <code>${characterSets.special}</code>` : ''}</span
+              ></label
             >`,
         )}
         <span id="types-hint" class="hint"
@@ -183,102 +186,115 @@ export class RandomStringGenerator extends LitElement {
       ${this.notice ? html`<p class="hint" role="status">${t(this.notice === 'copied' ? 'status.copied' : 'status.copyFailed')}</p>` : ''}
     </section>`
   }
-  static styles = css`
-    :host {
-      display: block;
-      color: var(--app-text);
-    }
-    .tool {
-      padding: 32px;
-      border: 1px solid var(--app-border);
-      border-radius: var(--app-radius-lg);
-      background: var(--app-surface);
-      box-shadow: var(--app-shadow);
-    }
-    .eyebrow {
-      color: var(--app-brand);
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-    }
-    h1 {
-      margin: 12px 0 24px;
-    }
-    .hint {
-      color: var(--app-muted);
-      font-size: 0.875rem;
-      line-height: 1.5;
-    }
-    .numbers {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-      margin: 24px 0;
-    }
-    label,
-    legend {
-      font-weight: 600;
-    }
-    input[type='number'],
-    textarea {
-      box-sizing: border-box;
-      display: block;
-      width: 100%;
-      margin-top: 8px;
-      padding: 10px;
-      border: 1px solid var(--app-border);
-      border-radius: var(--app-radius-md);
-      background: var(--app-surface);
-      color: var(--app-text);
-      font: inherit;
-    }
-    fieldset {
-      border: 1px solid var(--app-border);
-      border-radius: var(--app-radius-md);
-      margin: 0 0 20px;
-      padding: 12px;
-    }
-    .check {
-      display: flex;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 12px 0;
-    }
-    code {
-      overflow-wrap: anywhere;
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 24px 0;
-    }
-    textarea {
-      min-height: 180px;
-      font:
-        14px/1.5 ui-monospace,
-        monospace;
-      resize: vertical;
-      overflow-wrap: anywhere;
-    }
-    input:focus-visible,
-    textarea:focus-visible {
-      outline: 2px solid var(--app-brand);
-      outline-offset: 2px;
-    }
-    .error {
-      color: var(--app-text);
-      border-left: 3px solid #c33;
-      padding-left: 8px;
-    }
-    @media (max-width: 700px) {
-      .tool {
-        padding: 16px;
+  static styles = [
+    toolStyles,
+    css`
+      .eyebrow {
+        margin: 0 0 8px;
+        color: var(--tool-muted);
+        font-size: 0.875rem;
+      }
+      .description,
+      .hint,
+      .error {
+        overflow-wrap: anywhere;
+        word-break: keep-all;
+      }
+      .hint {
+        color: var(--tool-muted);
+        font-size: 0.875rem;
+        line-height: 1.5;
       }
       .numbers {
-        grid-template-columns: 1fr;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin: 24px 0;
       }
-    }
-  `
+      label {
+        margin: 0 0 8px;
+      }
+      input[type='number'] {
+        box-sizing: border-box;
+        display: block;
+        width: 100%;
+        min-height: 44px;
+        padding: 10px;
+        border: 1px solid transparent;
+        border-radius: 14px;
+        background: var(--tool-field);
+        color: var(--tool-text);
+        font: inherit;
+        font-variant-numeric: tabular-nums;
+      }
+      input[aria-invalid='true'] {
+        border-color: var(--tool-error-text);
+      }
+      input:focus-visible {
+        outline: 2px solid var(--tool-focus);
+        outline-offset: 3px;
+      }
+      fieldset {
+        min-inline-size: 0;
+        margin: 0 0 20px;
+        padding: 12px;
+        border: 1px solid transparent;
+        border-radius: 14px;
+        background: var(--tool-field);
+      }
+      legend {
+        font-weight: 600;
+      }
+      .check {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin: 12px 0;
+        font-weight: 400;
+      }
+      .check input {
+        flex: none;
+        accent-color: var(--tool-primary);
+      }
+      code {
+        color: var(--tool-muted);
+        overflow-wrap: anywhere;
+      }
+      #types-hint .error {
+        display: block;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 24px 0;
+      }
+      wa-button:not([variant='brand'], [disabled]):hover::part(button) {
+        background: color-mix(in srgb, var(--tool-field), var(--tool-text) 8%);
+      }
+      textarea {
+        min-height: 180px;
+        background: color-mix(
+          in srgb,
+          var(--tool-field),
+          var(--tool-primary) 6%
+        );
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 700px) {
+        .tool {
+          padding: 16px;
+        }
+        .numbers {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (forced-colors: active) {
+        input[type='number'],
+        fieldset {
+          border-color: ButtonText;
+        }
+      }
+    `,
+  ]
 }

@@ -7,6 +7,14 @@ import { customElement, property } from 'lit/decorators.js'
 import { t, type LocalePreference } from '../i18n/i18n'
 import { type Theme } from '../theme/theme'
 
+const iconDirectory = `${import.meta.env.BASE_URL}font-awesome/`
+const headerIcons = {
+  language: `${iconDirectory}language.svg`,
+  sun: `${iconDirectory}sun.svg`,
+  moon: `${iconDirectory}moon.svg`,
+  check: `${iconDirectory}check.svg`,
+}
+
 @customElement('app-header')
 export class AppHeader extends LitElement {
   @property({ type: Boolean }) updateAvailable = false
@@ -57,16 +65,16 @@ export class AppHeader extends LitElement {
             aria-label=${t('settings.language')}
             title=${t('settings.language')}
           >
-            <wa-icon name="language"></wa-icon>
+            <wa-icon src=${headerIcons.language}></wa-icon>
           </wa-button>
           <wa-dropdown-item value="system"
-            >${this.localePreference === 'system' ? html`<wa-icon slot="icon" name="check"></wa-icon>` : ''}${t('settings.system')}</wa-dropdown-item
+            >${this.localePreference === 'system' ? html`<wa-icon slot="icon" src=${headerIcons.check}></wa-icon>` : ''}${t('settings.system')}</wa-dropdown-item
           >
           <wa-dropdown-item value="ko"
-            >${this.localePreference === 'ko' ? html`<wa-icon slot="icon" name="check"></wa-icon>` : ''}한국어</wa-dropdown-item
+            >${this.localePreference === 'ko' ? html`<wa-icon slot="icon" src=${headerIcons.check}></wa-icon>` : ''}한국어</wa-dropdown-item
           >
           <wa-dropdown-item value="en"
-            >${this.localePreference === 'en' ? html`<wa-icon slot="icon" name="check"></wa-icon>` : ''}English</wa-dropdown-item
+            >${this.localePreference === 'en' ? html`<wa-icon slot="icon" src=${headerIcons.check}></wa-icon>` : ''}English</wa-dropdown-item
           >
         </wa-dropdown>
         <wa-dropdown @wa-select=${this.requestThemeChange}>
@@ -78,17 +86,17 @@ export class AppHeader extends LitElement {
             title=${t('settings.theme')}
           >
             <wa-icon
-              name=${this.resolvedTheme === 'dark' ? 'moon' : 'sun'}
+              src=${this.resolvedTheme === 'dark' ? headerIcons.moon : headerIcons.sun}
             ></wa-icon>
           </wa-button>
           <wa-dropdown-item value="system"
-            >${this.themePreference === 'system' ? html`<wa-icon slot="icon" name="check"></wa-icon>` : ''}${t('settings.system')}</wa-dropdown-item
+            >${this.themePreference === 'system' ? html`<wa-icon slot="icon" src=${headerIcons.check}></wa-icon>` : ''}${t('settings.system')}</wa-dropdown-item
           >
           <wa-dropdown-item value="light"
-            >${this.themePreference === 'light' ? html`<wa-icon slot="icon" name="check"></wa-icon>` : ''}${t('settings.light')}</wa-dropdown-item
+            >${this.themePreference === 'light' ? html`<wa-icon slot="icon" src=${headerIcons.check}></wa-icon>` : ''}${t('settings.light')}</wa-dropdown-item
           >
           <wa-dropdown-item value="dark"
-            >${this.themePreference === 'dark' ? html`<wa-icon slot="icon" name="check"></wa-icon>` : ''}${t('settings.dark')}</wa-dropdown-item
+            >${this.themePreference === 'dark' ? html`<wa-icon slot="icon" src=${headerIcons.check}></wa-icon>` : ''}${t('settings.dark')}</wa-dropdown-item
           >
         </wa-dropdown>
       </div>
@@ -122,6 +130,9 @@ export class AppHeader extends LitElement {
     }
     .actions wa-icon {
       font-size: 1.1rem;
+    }
+    .actions wa-icon::part(svg) {
+      fill: currentColor;
     }
     @media (max-width: 600px) {
       .header {

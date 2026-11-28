@@ -8,6 +8,7 @@ export const toolStyles = css`
     --tool-text: light-dark(#20242b, #f2f4f6);
     --tool-muted: light-dark(#626975, #aeb5bf);
     --tool-primary: light-dark(#2563eb, #3978f6);
+    --tool-primary-button-bg: light-dark(var(--tool-primary), #376fe1);
     --tool-focus: light-dark(#2563eb, #83afff);
     --tool-error-bg: light-dark(#fff0f0, #42272c);
     --tool-error-text: light-dark(#b42332, #ffb4bd);
@@ -74,6 +75,9 @@ export const toolStyles = css`
     box-shadow: none;
     font-size: 1rem;
     font-weight: 600;
+  }
+  wa-button[variant='brand'] {
+    --wa-color-brand-fill-loud: var(--tool-primary-button-bg);
   }
   wa-button:not([variant='brand'])::part(button) {
     background: var(--tool-field);

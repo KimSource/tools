@@ -4,6 +4,7 @@ import '@awesome.me/webawesome/dist/components/button/button.js'
 import { subscribeToLocale, t } from '../../i18n/i18n'
 import type { TranslationKey } from '../../i18n/en'
 import { copyText } from '../../services/clipboard'
+import { toolStyles } from '../../theme/tool-styles'
 import {
   convertColor,
   type ColorError,
@@ -90,7 +91,7 @@ export class ColorConverter extends LitElement {
     return html`<section class="tool" aria-labelledby="title">
       <p class="eyebrow">${t('color.eyebrow')}</p>
       <h1 id="title">${t('tools.color.title')}</h1>
-      <p class="hint">${t('color.hint')}</p>
+      <p class="description">${t('color.hint')}</p>
       <div class="inputs">
         ${formats.map(
           (format) =>
@@ -111,6 +112,8 @@ export class ColorConverter extends LitElement {
                     this.notice = ''
                   }} /></label
               ><wa-button
+                variant="brand"
+                appearance="filled"
                 @click=${() => this.convert(format, this.inputs[format])}
                 >${t(labels[format].convert)}</wa-button
               >
@@ -149,97 +152,133 @@ export class ColorConverter extends LitElement {
       ${this.notice ? html`<p class="hint" role="status">${t(this.notice === 'copied' ? 'status.copied' : 'status.copyFailed')}</p>` : ''}
     </section>`
   }
-  static styles = css`
-    :host {
-      display: block;
-      color: var(--app-text);
-    }
-    .tool {
-      padding: 32px;
-      border: 1px solid var(--app-border);
-      border-radius: var(--app-radius-lg);
-      background: var(--app-surface);
-      box-shadow: var(--app-shadow);
-    }
-    .eyebrow {
-      color: var(--app-brand);
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-    }
-    h1 {
-      margin: 12px 0 24px;
-    }
-    .hint {
-      color: var(--app-muted);
-      font-size: 0.875rem;
-      line-height: 1.5;
-    }
-    .row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: end;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    label {
-      display: block;
-      font-weight: 600;
-      min-width: 0;
-    }
-    input {
-      box-sizing: border-box;
-      border: 1px solid var(--app-border);
-      border-radius: var(--app-radius-md);
-      background: var(--app-surface);
-      color: var(--app-text);
-      padding: 10px;
-      font: inherit;
-    }
-    input[type='text'] {
-      display: block;
-      width: 100%;
-      margin-top: 8px;
-    }
-    input:focus-visible {
-      outline: 2px solid var(--app-brand);
-      outline-offset: 2px;
-    }
-    .picker {
-      display: flex;
-      align-items: end;
-      gap: 16px;
-      margin-top: 24px;
-    }
-    input[type='color'] {
-      display: block;
-      width: 72px;
-      height: 48px;
-      margin-top: 8px;
-      padding: 4px;
-    }
-    .preview {
-      width: 96px;
-      height: 48px;
-      border: 1px solid var(--app-border);
-      border-radius: var(--app-radius-md);
-    }
-    .results {
-      margin-top: 24px;
-    }
-    .error {
-      padding: 12px;
-      border-radius: 8px;
-      background: #fee2e2;
-      color: #991b1b;
-    }
-    @media (max-width: 700px) {
-      .tool {
-        padding: 16px;
+  static styles = [
+    toolStyles,
+    css`
+      .eyebrow {
+        margin: 0 0 8px;
+        color: var(--tool-muted);
+        font-size: 0.875rem;
+      }
+      .description,
+      .error {
+        overflow-wrap: anywhere;
+        word-break: keep-all;
+      }
+      .hint {
+        color: var(--tool-muted);
+        font-size: 0.875rem;
+        line-height: 1.5;
+      }
+      .inputs {
+        --wa-color-brand-fill-normal: color-mix(
+          in srgb,
+          var(--tool-field),
+          var(--tool-primary) 12%
+        );
+        --wa-color-brand-on-normal: light-dark(
+          color-mix(in srgb, var(--tool-primary), var(--tool-text) 24%),
+          var(--tool-focus)
+        );
       }
       .row {
-        grid-template-columns: 1fr;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: end;
+        gap: 8px;
+        margin-top: 12px;
       }
-    }
-  `
+      label {
+        min-width: 0;
+        margin: 0;
+      }
+      input {
+        box-sizing: border-box;
+        min-width: 0;
+        min-height: 48px;
+        border: 1px solid transparent;
+        border-radius: 14px;
+        background: var(--tool-field);
+        color: var(--tool-text);
+      }
+      input:not([type='color']) {
+        display: block;
+        width: 100%;
+        padding: 10px;
+        font:
+          0.875rem/1.5 ui-monospace,
+          monospace;
+      }
+      input[type='text'],
+      input[type='color'] {
+        margin-top: 8px;
+      }
+      input:focus-visible {
+        outline: 2px solid var(--tool-focus);
+        outline-offset: 3px;
+      }
+      .picker {
+        display: flex;
+        align-items: end;
+        gap: 16px;
+        margin-top: 24px;
+      }
+      input[type='color'] {
+        display: block;
+        width: 72px;
+        height: 48px;
+        padding: 4px;
+        cursor: pointer;
+      }
+      .preview {
+        box-sizing: border-box;
+        width: 96px;
+        height: 48px;
+        border: 1px solid color-mix(in srgb, var(--tool-text) 35%, transparent);
+        border-radius: 14px;
+      }
+      .results {
+        margin-top: 24px;
+      }
+      .results label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+      }
+      input[readonly] {
+        background: color-mix(
+          in srgb,
+          var(--tool-field),
+          var(--tool-primary) 6%
+        );
+        font-weight: 600;
+      }
+      .results wa-button:hover::part(button) {
+        background: color-mix(in srgb, var(--tool-field), var(--tool-text) 8%);
+      }
+      @media (max-width: 700px) {
+        .tool {
+          padding: 16px;
+        }
+        .row {
+          grid-template-columns: 1fr;
+        }
+        .results label {
+          flex-direction: column;
+          align-items: stretch;
+          white-space: normal;
+        }
+      }
+      @media (forced-colors: active) {
+        input,
+        .preview {
+          border-color: ButtonText;
+        }
+        .preview {
+          forced-color-adjust: none;
+        }
+      }
+    `,
+  ]
 }

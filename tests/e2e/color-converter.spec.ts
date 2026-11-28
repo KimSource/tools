@@ -38,3 +38,24 @@ test('converts each format, handles errors, updates the picker, and copies each 
   await expect(page.getByLabel('HEX result')).toHaveValue('#123456')
   await expect(page.getByRole('alert')).toHaveCount(0)
 })
+
+test('gives color results the full row width on a 320px screen', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto('/tools/#/color-converter')
+  await page.getByLabel('HEX input').fill('#F08844')
+  await page.getByRole('button', { name: 'Convert HEX' }).click()
+
+  const result = page.getByLabel('HSL result', { exact: true })
+  await expect(result).toHaveValue('hsl(23.72, 85.15%, 60.39%)')
+  expect(
+    await result.evaluate((field) => {
+      const label = field.closest('label')!
+      return Math.abs(
+        label.getBoundingClientRect().width -
+          field.getBoundingClientRect().width,
+      )
+    }),
+  ).toBeLessThanOrEqual(1)
+})
