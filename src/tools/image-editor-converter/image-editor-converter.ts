@@ -599,7 +599,7 @@ export class ImageEditorConverter extends LitElement {
           var(--tool-text) 8%
         );
       }
-      input:disabled,
+      input:not([type='checkbox']):disabled,
       select:disabled {
         opacity: 0.65;
       }
@@ -607,18 +607,6 @@ export class ImageEditorConverter extends LitElement {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         gap: 12px;
-      }
-      .check {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-weight: 400;
-      }
-      input[type='checkbox'] {
-        width: 18px;
-        height: 18px;
-        flex: none;
-        accent-color: var(--tool-primary);
       }
       .colors {
         display: flex;

@@ -246,15 +246,7 @@ export class RandomStringGenerator extends LitElement {
         font-weight: 600;
       }
       .check {
-        display: flex;
-        align-items: baseline;
-        gap: 8px;
         margin: 12px 0;
-        font-weight: 400;
-      }
-      .check input {
-        flex: none;
-        accent-color: var(--tool-primary);
       }
       code {
         color: var(--tool-muted);
