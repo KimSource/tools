@@ -4,6 +4,7 @@ import { DateTime } from 'luxon'
 import '@awesome.me/webawesome/dist/components/button/button.js'
 import { getLocale, subscribeToLocale, t } from '../../i18n/i18n'
 import { copyText } from '../../services/clipboard'
+import { toolStyles } from '../../theme/tool-styles'
 import {
   annualOffsets,
   convertTime,
@@ -210,14 +211,23 @@ export class TimeZoneConverter extends LitElement {
     }
     this.results = this.targets.map((id) => ({ id, ...convertTime(base, id) }))
   }
-  private resultText(result: (typeof this.results)[number]) {
+  private resultParts(result: (typeof this.results)[number]) {
     const { id, time, dayDifference } = result
     const zone = zones.find((candidate) => candidate.id === id) ?? utc
     const day =
       dayDifference === 0
         ? t('tz.same')
         : `${t(dayDifference < 0 ? 'tz.before' : 'tz.after')} (${dayDifference > 0 ? '+' : ''}${dayDifference})`
-    return `${this.label(zone, false)} · ${time.toFormat('yyyy-MM-dd HH:mm')} ${offsetText(time.offset)} · ${day}`
+    return {
+      zone: this.label(zone, false),
+      date: time.toFormat('yyyy-MM-dd'),
+      time: `${time.toFormat('HH:mm')} ${offsetText(time.offset)}`,
+      day,
+    }
+  }
+  private resultText(result: (typeof this.results)[number]) {
+    const { zone, date, time, day } = this.resultParts(result)
+    return `${zone} · ${date} ${time} · ${day}`
   }
   private async copy(value: string) {
     try {
@@ -228,9 +238,9 @@ export class TimeZoneConverter extends LitElement {
     }
   }
   render() {
-    return html`<section aria-labelledby="title">
+    return html`<section class="tool" aria-labelledby="title">
       <h1 id="title">${t('tools.timeZone.title')}</h1>
-      <p>${t('tz.hint')}</p>
+      <p class="description">${t('tz.hint')}</p>
       <label
         >${t('tz.date')}<input
           type="datetime-local"
@@ -243,11 +253,11 @@ export class TimeZoneConverter extends LitElement {
             if (v.slice(0, 4) !== previous) this.scheduleOffsets()
           }}
       /></label>
-      <p>
+      <p class="hint">
         ${t('tz.year')}: ${this.value.slice(0, 4)}
         ${this.loading ? t('tz.offsetLoading') : ''}
       </p>
-      ${!this.localZone && this.base === 'UTC' ? html`<p>${t('tz.fallback')}</p>` : nothing}
+      ${!this.localZone && this.base === 'UTC' ? html`<p class="hint">${t('tz.fallback')}</p>` : nothing}
       ${this.select(this.baseSearch, this.base, 'base')}
       ${this.select(this.targetSearch, this.selected, 'target')}
       <wa-button
@@ -265,7 +275,7 @@ export class TimeZoneConverter extends LitElement {
         }}
         >${t('tz.add')}</wa-button
       >
-      <ul>
+      <ul class="targets">
         ${this.targets.map(
           (id) =>
             html`<li>
@@ -285,7 +295,7 @@ export class TimeZoneConverter extends LitElement {
       </ul>
       ${
         this.possibilities.length > 1
-          ? html`<fieldset>
+          ? html`<fieldset class="offsets">
               <legend>${t('tz.ambiguous')}</legend>
               ${this.possibilities.map(
                 (date) =>
@@ -305,15 +315,30 @@ export class TimeZoneConverter extends LitElement {
             </fieldset>`
           : nothing
       }
-      <wa-button variant="brand" @click=${this.calculate}
+      <wa-button class="convert" variant="brand" @click=${this.calculate}
         >${t('tz.convert')}</wa-button
       >
-      ${this.error ? html`<p role="alert">${t(this.error === 'gap' ? 'tz.gap' : this.error === 'none' ? 'tz.none' : 'tz.invalid')}</p>` : nothing}
+      ${this.error ? html`<p class="error" role="alert">${t(this.error === 'gap' ? 'tz.gap' : this.error === 'none' ? 'tz.none' : 'tz.invalid')}</p>` : nothing}
       ${
         this.results.length
           ? html`<h2>${t('tz.results')}</h2>
-              <ul>
-                ${this.results.map((r) => html`<li><span>${this.resultText(r)}</span> <button @click=${() => this.copy(this.resultText(r))} aria-label=${`${t('tz.copy')} ${r.id}`}>${t('tz.copy')}</button></li>`)}
+              <ul class="results">
+                ${this.results.map((result) => {
+                  const { zone, date, time, day } = this.resultParts(result)
+                  return html`<li>
+                    <span class="result-text"
+                      ><span class="result-zone">${zone}</span> ·
+                      <span class="result-date">${date}</span> ${time} ·
+                      <span class="result-day">${day}</span></span
+                    >
+                    <button
+                      @click=${() => this.copy(this.resultText(result))}
+                      aria-label=${`${t('tz.copy')} ${result.id}`}
+                    >
+                      ${t('tz.copy')}
+                    </button>
+                  </li>`
+                })}
               </ul>
               <wa-button
                 @click=${() => this.copy(this.results.map((r) => this.resultText(r)).join('\n'))}
@@ -321,64 +346,138 @@ export class TimeZoneConverter extends LitElement {
               >`
           : nothing
       }
-      ${this.notice ? html`<p role="status">${t(this.notice === 'copied' ? 'status.copied' : 'status.copyFailed')}</p>` : nothing}
+      ${this.notice ? html`<p class="hint" role="status">${t(this.notice === 'copied' ? 'status.copied' : 'status.copyFailed')}</p>` : nothing}
     </section>`
   }
-  static styles = css`
-    :host {
-      display: block;
-      color: var(--app-text);
-    }
-    section {
-      padding: 32px;
-      border: 1px solid var(--app-border);
-      border-radius: var(--app-radius-lg);
-      background: var(--app-surface);
-      box-shadow: var(--app-shadow);
-    }
-    label {
-      display: block;
-      margin: 16px 0;
-      font-weight: 600;
-    }
-    input:not([type='radio']),
-    select {
-      display: block;
-      box-sizing: border-box;
-      width: 100%;
-      margin-top: 8px;
-      padding: 10px;
-      border: 1px solid var(--app-border);
-      border-radius: var(--app-radius-md);
-      background: var(--app-surface);
-      color: var(--app-text);
-      font: inherit;
-    }
-    input:focus-visible,
-    select:focus-visible,
-    button:focus-visible {
-      outline: 2px solid var(--app-brand);
-      outline-offset: 2px;
-    }
-    button {
-      font: inherit;
-      color: var(--app-text);
-      background: var(--app-surface);
-      border: 1px solid var(--app-border);
-      border-radius: var(--app-radius-md);
-      padding: 8px;
-    }
-    li {
-      margin: 12px 0;
-      overflow-wrap: anywhere;
-    }
-    p {
-      color: var(--app-muted);
-    }
-    @media (max-width: 700px) {
-      section {
-        padding: 16px;
+  static styles = [
+    toolStyles,
+    css`
+      label {
+        margin: 16px 0;
       }
-    }
-  `
+      input:not([type='radio']),
+      select {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 44px;
+        margin-top: 8px;
+        padding: 10px;
+        border: 1px solid transparent;
+        border-radius: 14px;
+        background: var(--tool-field);
+        color: var(--tool-text);
+        font: inherit;
+        font-weight: 400;
+      }
+      input:focus-visible,
+      select:focus-visible,
+      button:focus-visible {
+        outline: 2px solid var(--tool-focus);
+        outline-offset: 3px;
+      }
+      button {
+        min-height: 44px;
+        padding: 6px 12px;
+        border: 1px solid transparent;
+        border-radius: 14px;
+        background: var(--tool-field);
+        color: var(--tool-text);
+        font: inherit;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .targets button {
+        background: transparent;
+        color: var(--tool-muted);
+      }
+      button:hover,
+      .targets button:hover,
+      wa-button:not([variant='brand']):hover::part(button) {
+        background: color-mix(in srgb, var(--tool-field), var(--tool-text) 8%);
+      }
+      .description,
+      .hint,
+      .offsets legend,
+      .result-text {
+        overflow-wrap: anywhere;
+        word-break: keep-all;
+      }
+      .hint {
+        color: var(--tool-muted);
+        font-size: 0.875rem;
+        line-height: 1.5;
+      }
+      ul {
+        padding-inline-start: 1.25rem;
+      }
+      li {
+        margin: 12px 0;
+        overflow-wrap: anywhere;
+      }
+      .offsets {
+        min-inline-size: 0;
+        margin: 16px 0;
+        padding: 8px 12px;
+        border: 1px solid transparent;
+        border-radius: 14px;
+        background: var(--tool-field);
+      }
+      .offsets legend {
+        font-weight: 600;
+      }
+      .offsets label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 8px 0;
+      }
+      .offsets input {
+        accent-color: var(--tool-primary);
+      }
+      .convert {
+        --wa-color-brand-fill-loud: light-dark(
+          var(--tool-primary),
+          color-mix(in srgb, var(--tool-primary), var(--tool-surface) 16%)
+        );
+      }
+      .results li {
+        padding: 4px 12px;
+        border-radius: 14px;
+        background: color-mix(
+          in srgb,
+          var(--tool-field),
+          var(--tool-primary) 6%
+        );
+      }
+      .result-text {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .result-date {
+        white-space: nowrap;
+      }
+      .result-zone,
+      .result-day {
+        font-weight: 400;
+      }
+      .result-day {
+        color: var(--tool-muted);
+      }
+      @media (max-width: 700px) {
+        .tool {
+          padding: 16px;
+        }
+      }
+      @media (forced-colors: active) {
+        input:not([type='radio']),
+        select,
+        button,
+        .offsets {
+          border-color: ButtonText;
+        }
+      }
+    `,
+  ]
 }
