@@ -102,6 +102,7 @@ export class ColorConverter extends LitElement {
                 <input
                   id=${format}
                   type="text"
+                  placeholder=${t(`color.${format}Placeholder`)}
                   .value=${this.inputs[format]}
                   @input=${(event: Event) => {
                     this.inputs = {
