@@ -302,8 +302,7 @@ test('opens the timestamp converter for the first time offline', async ({
   ).toBeVisible()
   await context.setOffline(true)
   await page.goto('/tools/#/unix-timestamp-converter')
-  await page.getByLabel('Unix timestamp', { exact: true }).fill('1704067200')
-  await page.getByRole('button', { name: 'Convert timestamp' }).click()
+  await page.getByLabel('Input', { exact: true }).fill('1704067200')
   await expect(page.getByLabel('ISO 8601', { exact: true })).toHaveValue(
     '2024-01-01T00:00:00.000Z',
   )
@@ -333,7 +332,11 @@ test('searches and opens a tool offline after cache preparation', async ({
     .locator('[data-tool-id="unix-timestamp-converter"]')
     .getByRole('button', { name: 'Open' })
     .click()
-  await expect(page.getByLabel('Unix timestamp', { exact: true })).toBeVisible()
+  await expect(
+    page.locator('unix-timestamp-converter-tool').getByLabel('Input', {
+      exact: true,
+    }),
+  ).toBeVisible()
 })
 
 test('opens the color converter for the first time offline', async ({
