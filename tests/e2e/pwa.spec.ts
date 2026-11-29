@@ -183,6 +183,34 @@ test('opens the formatter for the first time while offline', async ({
 }`)
 })
 
+test('checks the copy icon before marking tools with copy buttons available offline', async ({
+  page,
+}) => {
+  await page.goto('/tools/')
+  const jsonTool = page.locator('[data-tool-id="json-formatter"]')
+  const ready = jsonTool.getByText('Available offline', { exact: true })
+  await expect(ready).toBeVisible()
+  const removed = await page.evaluate(async () => {
+    for (const cacheName of await caches.keys()) {
+      const cache = await caches.open(cacheName)
+      const icon = (await cache.keys()).find(
+        (request) =>
+          new URL(request.url).pathname === '/tools/font-awesome/copy.svg',
+      )
+      if (icon && (await cache.delete(icon))) return true
+    }
+    return false
+  })
+  expect(removed).toBe(true)
+  await page.reload()
+  await expect(
+    page
+      .locator('[data-tool-id="markdown-preview"]')
+      .getByText('Available offline', { exact: true }),
+  ).toBeVisible()
+  await expect(ready).toHaveCount(0)
+})
+
 test('opens the hash generator for the first time offline', async ({
   page,
   context,
@@ -279,6 +307,11 @@ test('opens the timestamp converter for the first time offline', async ({
   await expect(page.getByLabel('ISO 8601', { exact: true })).toHaveValue(
     '2024-01-01T00:00:00.000Z',
   )
+  const copyIcon = page.locator(
+    'wa-button[title="Copy ISO 8601"] wa-icon[src="/tools/font-awesome/copy.svg"] svg path',
+  )
+  await expect(copyIcon).toBeVisible()
+  await expect(copyIcon).toHaveAttribute('fill', 'currentColor')
 })
 
 test('searches and opens a tool offline after cache preparation', async ({

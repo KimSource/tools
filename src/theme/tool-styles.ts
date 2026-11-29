@@ -139,6 +139,13 @@ export const toolStyles = css`
     outline: 2px solid var(--tool-focus);
     outline-offset: 3px;
   }
+  wa-button.copy-button::part(button) {
+    min-inline-size: 48px;
+    padding-inline: 0;
+  }
+  wa-button.copy-button:not([disabled]):hover::part(button) {
+    background: color-mix(in srgb, var(--tool-field), var(--tool-text) 8%);
+  }
   .error {
     padding: 16px;
     border-radius: 14px;
@@ -159,6 +166,21 @@ export const toolStyles = css`
     textarea {
       padding: 16px;
       font-size: 16px;
+    }
+  }
+  textarea.result-value {
+    min-height: 48px;
+    padding: 12px 10px;
+    background: color-mix(in srgb, var(--tool-field), var(--tool-primary) 6%);
+    field-sizing: content;
+    overflow-wrap: anywhere;
+    font:
+      600 0.875rem/1.5 ui-monospace,
+      monospace;
+  }
+  @supports (field-sizing: content) {
+    textarea.result-value {
+      resize: none;
     }
   }
   @media (forced-colors: active) {

@@ -3,6 +3,7 @@ import { customElement, state } from 'lit/decorators.js'
 import '@awesome.me/webawesome/dist/components/button/button.js'
 import { subscribeToLocale, t } from '../../i18n/i18n'
 import { copyText } from '../../services/clipboard'
+import { renderCopyButton } from '../../theme/copy-button'
 import { toolStyles } from '../../theme/tool-styles'
 import {
   characterSets,
@@ -170,8 +171,6 @@ export class RandomStringGenerator extends LitElement {
       <div class="actions">
         <wa-button variant="brand" @click=${this.run}
           >${t('random.generate')}</wa-button
-        ><wa-button ?disabled=${!this.output} @click=${this.copy}
-          >${t('actions.copy')}</wa-button
         >
       </div>
       ${this.error === 'random' ? html`<p class="error" role="alert">${t(errors.random)}</p>` : ''}
@@ -182,6 +181,9 @@ export class RandomStringGenerator extends LitElement {
         spellcheck="false"
         .value=${this.output}
       ></textarea>
+      <div class="actions">
+        ${renderCopyButton(t('actions.copy'), this.copy, !this.output)}
+      </div>
       <p class="hint">${t('random.copyHint')}</p>
       ${this.notice ? html`<p class="hint" role="status">${t(this.notice === 'copied' ? 'status.copied' : 'status.copyFailed')}</p>` : ''}
     </section>`

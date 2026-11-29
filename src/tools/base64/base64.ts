@@ -4,6 +4,7 @@ import '@awesome.me/webawesome/dist/components/button/button.js'
 import { copyText } from '../../services/clipboard'
 import { downloadText } from '../../services/files'
 import { getLocale, subscribeToLocale, t } from '../../i18n/i18n'
+import { renderCopyButton } from '../../theme/copy-button'
 import { toolStyles } from '../../theme/tool-styles'
 import {
   transformBase64,
@@ -169,9 +170,7 @@ export class Base64Tool extends LitElement {
             <label for="output">
               ${t(encoding ? 'base64.encodedOutput' : 'base64.decodedOutput')}
             </label>
-            <wa-button ?disabled=${!this.output} @click=${this.copy}
-              >${t('actions.copy')}</wa-button
-            >
+            ${renderCopyButton(t('actions.copy'), this.copy, !this.output)}
           </div>
           <textarea
             id="output"

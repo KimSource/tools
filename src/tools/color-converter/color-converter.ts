@@ -4,6 +4,7 @@ import '@awesome.me/webawesome/dist/components/button/button.js'
 import { subscribeToLocale, t } from '../../i18n/i18n'
 import type { TranslationKey } from '../../i18n/en'
 import { copyText } from '../../services/clipboard'
+import { renderCopyButton } from '../../theme/copy-button'
 import { toolStyles } from '../../theme/tool-styles'
 import {
   convertColor,
@@ -138,12 +139,16 @@ export class ColorConverter extends LitElement {
                 (format) =>
                   html`<div class="row">
                     <label
-                      >${t(labels[format].result)}<input
+                      >${t(labels[format].result)}<textarea
+                        class="result-value"
+                        rows="1"
                         readonly
-                        .value=${this.result![format]} /></label
-                    ><wa-button @click=${() => this.copy(this.result![format])}
-                      >${t(labels[format].copy)}</wa-button
-                    >
+                        .value=${this.result![format]}
+                      ></textarea>
+                    </label>
+                    ${renderCopyButton(t(labels[format].copy), () =>
+                      this.copy(this.result![format]),
+                    )}
                   </div>`,
               )}
             </div>`
@@ -246,14 +251,6 @@ export class ColorConverter extends LitElement {
         gap: 8px;
         white-space: nowrap;
       }
-      input[readonly] {
-        background: color-mix(
-          in srgb,
-          var(--tool-field),
-          var(--tool-primary) 6%
-        );
-        font-weight: 600;
-      }
       .results wa-button:hover::part(button) {
         background: color-mix(in srgb, var(--tool-field), var(--tool-text) 8%);
       }
@@ -261,7 +258,7 @@ export class ColorConverter extends LitElement {
         .tool {
           padding: 16px;
         }
-        .row {
+        .inputs .row {
           grid-template-columns: 1fr;
         }
         .results label {

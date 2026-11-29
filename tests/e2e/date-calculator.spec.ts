@@ -45,7 +45,7 @@ test('finds the tool using Korean and English search', async ({ page }) => {
 })
 
 test('supports keyboard use on a mobile viewport', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 800 })
+  await page.setViewportSize({ width: 320, height: 800 })
   await page.goto('/tools/#/date-calculator')
   await page.getByLabel('Start date', { exact: true }).focus()
   await page.keyboard.type('2024-01-01')
@@ -53,5 +53,13 @@ test('supports keyboard use on a mobile viewport', async ({ page }) => {
   await page.keyboard.type('2024-01-08')
   await page.getByRole('button', { name: 'Calculate' }).focus()
   await page.keyboard.press('Enter')
-  await expect(page.getByLabel('Result', { exact: true })).toHaveValue(/7 Days/)
+  const result = page.getByLabel('Result', { exact: true })
+  await expect(result).toHaveValue(/7 Days/)
+  expect(
+    await result.evaluate(
+      (field) =>
+        field.scrollHeight <= field.clientHeight &&
+        field.scrollWidth <= field.clientWidth,
+    ),
+  ).toBe(true)
 })

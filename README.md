@@ -254,7 +254,7 @@ npm run preview
 
 외부 라이브러리와 자산에는 각각의 라이선스가 적용됩니다. 프로젝트의 0BSD 라이선스가 해당 조건을 대체하지 않습니다.
 
-헤더 아이콘은 Font Awesome Free 7.3.0의 SVG 원본을 사용하며 CC BY 4.0을 따릅니다. [저작권 및 출처 고지](./public/font-awesome/NOTICE.txt)는 앱과 함께 배포합니다.
+헤더와 결과 복사 아이콘은 Font Awesome Free 7.3.0의 SVG 원본을 사용하며 CC BY 4.0을 따릅니다. [저작권 및 출처 고지](./public/font-awesome/NOTICE.txt)는 앱과 함께 배포합니다.
 
 ### 시간대 지명 데이터 갱신
 

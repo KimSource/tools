@@ -3,6 +3,7 @@ import { customElement, state } from 'lit/decorators.js'
 import '@awesome.me/webawesome/dist/components/button/button.js'
 import { subscribeToLocale, t } from '../../i18n/i18n'
 import { copyText } from '../../services/clipboard'
+import { renderCopyButton } from '../../theme/copy-button'
 import { toolStyles } from '../../theme/tool-styles'
 import { transformUrl, type UrlOperation } from './url-encoder.core'
 
@@ -122,9 +123,7 @@ export class UrlEncoderTool extends LitElement {
         <div>
           <div class="panel-header">
             <label for="output">${t(`url.${operation}Output`)}</label>
-            <wa-button ?disabled=${!this.output} @click=${this.copy}
-              >${t('actions.copy')}</wa-button
-            >
+            ${renderCopyButton(t('actions.copy'), this.copy, !this.output)}
           </div>
           <textarea
             id="output"

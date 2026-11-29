@@ -3,6 +3,7 @@ import { customElement, state } from 'lit/decorators.js'
 import '@awesome.me/webawesome/dist/components/button/button.js'
 import { subscribeToLocale, t, getLocale } from '../../i18n/i18n'
 import { copyText } from '../../services/clipboard'
+import { renderCopyButton } from '../../theme/copy-button'
 import { toolStyles } from '../../theme/tool-styles'
 import {
   dateToMilliseconds,
@@ -72,8 +73,15 @@ export class UnixTimestampConverter extends LitElement {
     value: string,
   ) {
     return html`<div class="result">
-      <label>${t(label)}<input readonly .value=${value} /></label
-      ><wa-button @click=${() => this.copy(value)}>${t(copyLabel)}</wa-button>
+      <label>
+        ${t(label)}<textarea
+          class="result-value"
+          rows="1"
+          readonly
+          .value=${value}
+        ></textarea>
+      </label>
+      ${renderCopyButton(t(copyLabel), () => this.copy(value))}
     </div>`
   }
   render() {
@@ -222,16 +230,8 @@ export class UnixTimestampConverter extends LitElement {
         min-width: 0;
         margin: 8px 0 0;
       }
-      .result input {
-        min-height: 48px;
-        background: color-mix(
-          in srgb,
-          var(--tool-field),
-          var(--tool-primary) 6%
-        );
-        font:
-          600 0.875rem/1.5 ui-monospace,
-          monospace;
+      .result-value {
+        margin-top: 8px;
       }
       wa-button:not([variant='brand']):hover::part(button) {
         background: color-mix(in srgb, var(--tool-field), var(--tool-text) 8%);
@@ -240,8 +240,7 @@ export class UnixTimestampConverter extends LitElement {
         .tool {
           padding: 16px;
         }
-        .panels,
-        .result {
+        .panels {
           grid-template-columns: 1fr;
         }
       }
