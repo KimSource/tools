@@ -366,7 +366,7 @@ export const ko = {
     '해시를 생성하지 못했습니다. Web Crypto는 HTTPS 또는 localhost에서 사용할 수 있습니다.',
   'json.eyebrow': '개발자 도구',
   'json.inputLabel': '입력 JSON',
-  'json.inputPlaceholder': 'JSON을 입력하세요',
+  'json.inputPlaceholder': '예: {"name": "Ada"}',
   'json.outputLabel': '출력',
   'json.indent': '들여쓰기',
   'json.indent2': '2칸',

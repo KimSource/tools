@@ -362,7 +362,7 @@ export const en = {
     'Could not generate the hash. Web Crypto requires HTTPS or localhost.',
   'json.eyebrow': 'DEVELOPER TOOL',
   'json.inputLabel': 'Input JSON',
-  'json.inputPlaceholder': 'Enter JSON',
+  'json.inputPlaceholder': 'e.g. {"name": "Ada"}',
   'json.outputLabel': 'Output',
   'json.indent': 'Indentation',
   'json.indent2': '2 spaces',
