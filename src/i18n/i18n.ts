@@ -9,6 +9,7 @@ const storedLocale = readStorage('locale')
 let preference: LocalePreference =
   storedLocale === 'ko' || storedLocale === 'en' ? storedLocale : 'system'
 let locale: Locale = resolveLocale()
+document.documentElement.lang = locale
 const listeners = new Set<() => void>()
 function resolveLocale(): Locale {
   if (preference !== 'system') return preference
@@ -30,6 +31,7 @@ export function getLocalePreference(): LocalePreference {
 export function setLocale(next: LocalePreference): void {
   preference = next
   locale = resolveLocale()
+  document.documentElement.lang = locale
   writeStorage('locale', next)
   listeners.forEach((listener) => listener())
 }

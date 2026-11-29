@@ -177,6 +177,7 @@ export const en = {
   'pwa.confirmTitle': 'Update now?',
   'pwa.confirmMessage': 'Your current input may be lost.',
   'actions.cancel': 'Cancel',
+  'actions.close': 'Close',
   'pwa.updateAvailable': 'A new version is available',
   'pwa.update': 'Update',
   'settings.language': 'Language',
