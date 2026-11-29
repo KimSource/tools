@@ -4,6 +4,7 @@ import '@awesome.me/webawesome/dist/components/button/button.js'
 import { getLocale, subscribeToLocale, t } from '../../i18n/i18n'
 import { copyText, readPastedImages } from '../../services/clipboard'
 import { readFileBytes, singleFile } from '../../services/files'
+import { renderCopyButton } from '../../theme/copy-button'
 import { toolStyles } from '../../theme/tool-styles'
 import {
   generateHash,
@@ -298,9 +299,7 @@ export class HashGeneratorTool extends LitElement {
         <section class="results" aria-labelledby="result-title">
           <div class="panel-header">
             <h2 id="result-title">${t('hash.result')}</h2>
-            <wa-button ?disabled=${!this.output} @click=${this.copy}
-              >${t('actions.copy')}</wa-button
-            >
+            ${renderCopyButton(t('actions.copy'), this.copy, !this.output)}
           </div>
           <div class="result-field">
             <p class="result-format">${this.algorithm} · HEX</p>

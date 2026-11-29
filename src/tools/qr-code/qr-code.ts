@@ -5,6 +5,7 @@ import { subscribeToLocale, t } from '../../i18n/i18n'
 import type { TranslationKey } from '../../i18n/en'
 import { copyText } from '../../services/clipboard'
 import { downloadBlob, readImagePixels } from '../../services/files'
+import { renderCopyButton } from '../../theme/copy-button'
 import { toolStyles } from '../../theme/tool-styles'
 import { createQr, decodeQr, safeUrl } from './qr-code.core'
 
@@ -246,9 +247,8 @@ export class QrCodeTool extends LitElement {
                         .value=${this.result}
                       ></textarea>
                       <div class="actions">
-                        <wa-button @click=${this.copy}
-                          >${t('actions.copy')}</wa-button
-                        >${url ? html`<a href=${url} target="_blank" rel="noopener noreferrer">${t('qr.open')}</a>` : ''}
+                        ${renderCopyButton(t('actions.copy'), this.copy)}
+                        ${url ? html`<a href=${url} target="_blank" rel="noopener noreferrer">${t('qr.open')}</a>` : ''}
                       </div>`
                   : ''
               }

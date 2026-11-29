@@ -122,7 +122,7 @@ test('updates result text and clipboard in both languages without recalculation'
   await page.getByText('한국어', { exact: true }).click()
   await expect(result).toContainText('서울 · 대한민국')
   await expect(result).toContainText('이후 날짜 (+1)')
-  await page.getByRole('button', { name: '복사 Asia/Seoul' }).click()
+  await page.getByRole('button', { name: 'Asia/Seoul 복사' }).click()
   await expect
     .poll(() => page.evaluate(() => navigator.clipboard.readText()))
     .toContain('서울 · 대한민국')

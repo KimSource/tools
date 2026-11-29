@@ -4,6 +4,7 @@ import '@awesome.me/webawesome/dist/components/button/button.js'
 import { subscribeToLocale, t } from '../../i18n/i18n'
 import type { TranslationKey } from '../../i18n/en'
 import { copyText } from '../../services/clipboard'
+import { renderCopyButton } from '../../theme/copy-button'
 import { toolStyles } from '../../theme/tool-styles'
 import {
   calculateDate,
@@ -188,8 +189,14 @@ export class DateCalculator extends LitElement {
         result
           ? html`<div class="result">
               <label
-                >${t('date.result')}<input readonly .value=${result} /></label
-              ><wa-button @click=${this.copy}>${t('date.copy')}</wa-button>
+                >${t('date.result')}<textarea
+                  class="result-value"
+                  rows="1"
+                  readonly
+                  .value=${result}
+                ></textarea>
+              </label>
+              ${renderCopyButton(t('actions.copy'), this.copy)}
             </div>`
           : ''
       }
@@ -249,14 +256,11 @@ export class DateCalculator extends LitElement {
         align-items: end;
         gap: 8px;
       }
-      .result input {
-        min-height: 48px;
-        background: color-mix(
-          in srgb,
-          var(--tool-field),
-          var(--tool-primary) 6%
-        );
-        font-weight: 600;
+      .result-value {
+        margin-top: 8px;
+        font-family: inherit;
+        font-size: inherit;
+        font-variant-numeric: tabular-nums;
       }
       .result wa-button {
         margin-bottom: 16px;
@@ -270,12 +274,6 @@ export class DateCalculator extends LitElement {
         }
         .units {
           grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-        .result {
-          grid-template-columns: 1fr;
-        }
-        .result wa-button {
-          margin-bottom: 0;
         }
       }
       @media (forced-colors: active) {

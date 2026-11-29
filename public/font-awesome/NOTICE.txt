@@ -2,7 +2,7 @@ Font Awesome Free 7.3.0 by Fonticons, Inc. (@fontawesome)
 Copyright 2026 Fonticons, Inc.
 https://fontawesome.com/
 
-The language.svg, sun.svg, moon.svg, and check.svg icons are distributed unmodified.
+The language.svg, sun.svg, moon.svg, check.svg, and copy.svg icons are distributed unmodified.
 Source: https://github.com/FortAwesome/Font-Awesome/tree/7.3.0/svgs/solid
 License: Creative Commons Attribution 4.0 International (CC BY 4.0)
 https://creativecommons.org/licenses/by/4.0/

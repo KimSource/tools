@@ -82,6 +82,11 @@ async function loadDateCalculator(): Promise<void> {
   await import('../tools/date-calculator')
 }
 
+const copyButtonOfflineAssets = [
+  'copy-button-',
+  '/font-awesome/copy.svg',
+] as const
+
 export const toolRegistry: readonly ToolDefinition[] = [
   {
     id: 'image-editor-converter',
@@ -127,7 +132,11 @@ export const toolRegistry: readonly ToolDefinition[] = [
     titleKey: 'tools.timeZone.title',
     descriptionKey: 'tools.timeZone.description',
     elementTag: 'time-zone-converter-tool',
-    offlineAssetPatterns: ['time-zone-converter-', 'clipboard-', 'luxon-'],
+    offlineAssetPatterns: [
+      'time-zone-converter-',
+      'luxon-',
+      ...copyButtonOfflineAssets,
+    ],
     load: async () => {
       await import('../tools/time-zone-converter')
     },
@@ -158,7 +167,7 @@ export const toolRegistry: readonly ToolDefinition[] = [
     titleKey: 'tools.qr.title',
     descriptionKey: 'tools.qr.description',
     elementTag: 'qr-code-tool',
-    offlineAssetPatterns: ['qr-code-', 'files-', 'clipboard-'],
+    offlineAssetPatterns: ['qr-code-', 'files-', ...copyButtonOfflineAssets],
     load: async () => {
       await import('../tools/qr-code')
     },
@@ -179,7 +188,11 @@ export const toolRegistry: readonly ToolDefinition[] = [
     titleKey: 'tools.dateCalculator.title',
     descriptionKey: 'tools.dateCalculator.description',
     elementTag: 'date-calculator-tool',
-    offlineAssetPatterns: ['date-calculator-', 'luxon-', 'clipboard-'],
+    offlineAssetPatterns: [
+      'date-calculator-',
+      'luxon-',
+      ...copyButtonOfflineAssets,
+    ],
     load: loadDateCalculator,
   },
   {
@@ -198,7 +211,10 @@ export const toolRegistry: readonly ToolDefinition[] = [
     titleKey: 'tools.random.title',
     descriptionKey: 'tools.random.description',
     elementTag: 'random-string-generator-tool',
-    offlineAssetPatterns: ['random-string-generator-'],
+    offlineAssetPatterns: [
+      'random-string-generator-',
+      ...copyButtonOfflineAssets,
+    ],
     load: loadRandomStringGenerator,
   },
   {
@@ -209,7 +225,7 @@ export const toolRegistry: readonly ToolDefinition[] = [
     titleKey: 'tools.color.title',
     descriptionKey: 'tools.color.description',
     elementTag: 'color-converter-tool',
-    offlineAssetPatterns: ['color-converter-'],
+    offlineAssetPatterns: ['color-converter-', ...copyButtonOfflineAssets],
     load: loadColorConverter,
   },
   {
@@ -220,7 +236,10 @@ export const toolRegistry: readonly ToolDefinition[] = [
     titleKey: 'tools.timestamp.title',
     descriptionKey: 'tools.timestamp.description',
     elementTag: 'unix-timestamp-converter-tool',
-    offlineAssetPatterns: ['unix-timestamp-converter-'],
+    offlineAssetPatterns: [
+      'unix-timestamp-converter-',
+      ...copyButtonOfflineAssets,
+    ],
     load: loadUnixTimestampConverter,
   },
   {
@@ -231,7 +250,7 @@ export const toolRegistry: readonly ToolDefinition[] = [
     titleKey: 'tools.jsonFormatter.title',
     descriptionKey: 'tools.jsonFormatter.description',
     elementTag: 'json-formatter-tool',
-    offlineAssetPatterns: ['json-formatter-'],
+    offlineAssetPatterns: ['json-formatter-', ...copyButtonOfflineAssets],
     load: loadJsonFormatter,
   },
   {
@@ -242,7 +261,7 @@ export const toolRegistry: readonly ToolDefinition[] = [
     titleKey: 'tools.base64.title',
     descriptionKey: 'tools.base64.description',
     elementTag: 'base64-tool',
-    offlineAssetPatterns: ['base64-'],
+    offlineAssetPatterns: ['base64-', ...copyButtonOfflineAssets],
     load: loadBase64,
   },
   {
@@ -253,7 +272,7 @@ export const toolRegistry: readonly ToolDefinition[] = [
     titleKey: 'tools.urlEncoder.title',
     descriptionKey: 'tools.urlEncoder.description',
     elementTag: 'url-encoder-tool',
-    offlineAssetPatterns: ['url-encoder-'],
+    offlineAssetPatterns: ['url-encoder-', ...copyButtonOfflineAssets],
     load: loadUrlEncoder,
   },
   {
@@ -275,7 +294,7 @@ export const toolRegistry: readonly ToolDefinition[] = [
       'hash-generator-',
       'files-',
       'tool-styles-',
-      'clipboard-',
+      ...copyButtonOfflineAssets,
     ],
     load: loadHashGenerator,
   },

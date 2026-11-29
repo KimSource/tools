@@ -1,4 +1,5 @@
 import { LitElement, css, html } from 'lit'
+import { renderCopyButton } from '../../theme/copy-button'
 import { toolStyles } from '../../theme/tool-styles'
 import { customElement, state } from 'lit/decorators.js'
 import { copyText } from '../../services/clipboard'
@@ -122,9 +123,8 @@ export class JsonFormatterTool extends LitElement {
         spellcheck="false"
       ></textarea>
       <div class="result-actions">
-        <wa-button ?disabled=${!this.output} @click=${this.copy}
-          >${t('actions.copy')}</wa-button
-        ><wa-button ?disabled=${!this.output} @click=${this.download}
+        ${renderCopyButton(t('actions.copy'), this.copy, !this.output)}
+        <wa-button ?disabled=${!this.output} @click=${this.download}
           >${t('actions.download')}</wa-button
         >${this.notice ? html`<span role="status">${t(this.notice)}</span>` : ''}
       </div>
@@ -155,6 +155,9 @@ export class JsonFormatterTool extends LitElement {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: 12px;
+        }
+        .result-actions {
+          grid-template-columns: auto minmax(0, 1fr);
         }
         wa-button {
           width: 100%;

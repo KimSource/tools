@@ -39,7 +39,7 @@ test('converts each format, handles errors, updates the picker, and copies each 
   await expect(page.getByRole('alert')).toHaveCount(0)
 })
 
-test('gives color results the full row width on a 320px screen', async ({
+test('fits long color results beside their copy buttons on a 320px screen', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 800 })
@@ -49,6 +49,14 @@ test('gives color results the full row width on a 320px screen', async ({
 
   const result = page.getByLabel('HSL result', { exact: true })
   await expect(result).toHaveValue('hsl(23.72, 85.15%, 60.39%)')
+  await expect(page.getByRole('button', { name: 'Copy HSL' })).toBeVisible()
+  expect(
+    await result.evaluate(
+      (field) =>
+        field.scrollHeight <= field.clientHeight &&
+        field.scrollWidth <= field.clientWidth,
+    ),
+  ).toBe(true)
   expect(
     await result.evaluate((field) => {
       const label = field.closest('label')!

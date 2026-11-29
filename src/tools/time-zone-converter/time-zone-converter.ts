@@ -4,6 +4,7 @@ import { DateTime } from 'luxon'
 import '@awesome.me/webawesome/dist/components/button/button.js'
 import { getLocale, subscribeToLocale, t } from '../../i18n/i18n'
 import { copyText } from '../../services/clipboard'
+import { renderCopyButton } from '../../theme/copy-button'
 import { toolStyles } from '../../theme/tool-styles'
 import {
   annualOffsets,
@@ -321,7 +322,16 @@ export class TimeZoneConverter extends LitElement {
       ${this.error ? html`<p class="error" role="alert">${t(this.error === 'gap' ? 'tz.gap' : this.error === 'none' ? 'tz.none' : 'tz.invalid')}</p>` : nothing}
       ${
         this.results.length
-          ? html`<h2>${t('tz.results')}</h2>
+          ? html`<div class="results-header">
+                <h2>${t('tz.results')}</h2>
+                ${renderCopyButton(t('tz.copyAll'), () =>
+                  this.copy(
+                    this.results
+                      .map((result) => this.resultText(result))
+                      .join('\n'),
+                  ),
+                )}
+              </div>
               <ul class="results">
                 ${this.results.map((result) => {
                   const { zone, date, time, day } = this.resultParts(result)
@@ -331,19 +341,13 @@ export class TimeZoneConverter extends LitElement {
                       <span class="result-date">${date}</span> ${time} ·
                       <span class="result-day">${day}</span></span
                     >
-                    <button
-                      @click=${() => this.copy(this.resultText(result))}
-                      aria-label=${`${t('tz.copy')} ${result.id}`}
-                    >
-                      ${t('tz.copy')}
-                    </button>
+                    ${renderCopyButton(
+                      t('tz.copy').replace('{zone}', result.id),
+                      () => this.copy(this.resultText(result)),
+                    )}
                   </li>`
                 })}
-              </ul>
-              <wa-button
-                @click=${() => this.copy(this.results.map((r) => this.resultText(r)).join('\n'))}
-                >${t('tz.copyAll')}</wa-button
-              >`
+              </ul>`
           : nothing
       }
       ${this.notice ? html`<p class="hint" role="status">${t(this.notice === 'copied' ? 'status.copied' : 'status.copyFailed')}</p>` : nothing}
@@ -435,6 +439,13 @@ export class TimeZoneConverter extends LitElement {
       }
       .offsets input {
         accent-color: var(--tool-primary);
+      }
+      .results-header,
+      .results li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
       }
       .results li {
         padding: 4px 12px;
