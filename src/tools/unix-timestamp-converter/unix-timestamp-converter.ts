@@ -1,253 +1,374 @@
 import { LitElement, css, html } from 'lit'
 import { customElement, state } from 'lit/decorators.js'
 import '@awesome.me/webawesome/dist/components/button/button.js'
-import { subscribeToLocale, t, getLocale } from '../../i18n/i18n'
+import type { TranslationKey } from '../../i18n/en'
+import { getLocale, subscribeToLocale, t } from '../../i18n/i18n'
 import { copyText } from '../../services/clipboard'
 import { renderCopyButton } from '../../theme/copy-button'
 import { toolStyles } from '../../theme/tool-styles'
 import {
-  dateToMilliseconds,
+  convertTimestamp,
   formatTimestampSeconds,
-  timestampToMilliseconds,
-  type ConversionError,
-  type Unit,
+  type TimestampFormat,
 } from './unix-timestamp-converter.core'
-import type { TranslationKey } from '../../i18n/en'
+
+const inputFormats: Record<
+  TimestampFormat,
+  { label: TranslationKey; hint: TranslationKey; example: string }
+> = {
+  auto: {
+    label: 'timestamp.auto',
+    hint: 'timestamp.autoHint',
+    example: '1704067200',
+  },
+  seconds: {
+    label: 'timestamp.seconds',
+    hint: 'timestamp.secondsHint',
+    example: '1704067200.125',
+  },
+  milliseconds: {
+    label: 'timestamp.milliseconds',
+    hint: 'timestamp.millisecondsHint',
+    example: '1704067200125',
+  },
+  iso: {
+    label: 'timestamp.iso',
+    hint: 'timestamp.dateHint',
+    example: '2024-01-01T09:00:00+09:00',
+  },
+}
+
+const detectedLabels = {
+  seconds: 'timestamp.detectedSeconds',
+  milliseconds: 'timestamp.detectedMilliseconds',
+  iso: 'timestamp.detectedIso',
+} as const
+
+const resultFields = {
+  iso: ['timestamp.iso', 'timestamp.copyIso'],
+  utc: ['timestamp.utc', 'timestamp.copyUtc'],
+  local: ['timestamp.local', 'timestamp.copyLocal'],
+  seconds: ['timestamp.seconds', 'timestamp.copySeconds'],
+  milliseconds: ['timestamp.milliseconds', 'timestamp.copyMilliseconds'],
+} as const
 
 @customElement('unix-timestamp-converter-tool')
 export class UnixTimestampConverter extends LitElement {
-  @state() private timestamp = ''
-  @state() private date = ''
-  @state() private unit: Unit = 'auto'
-  @state() private result: number | null = null
-  @state() private error: ConversionError | '' = ''
-  @state() private detected: 'seconds' | 'milliseconds' | '' = ''
-  @state() private notice: 'copied' | 'failed' | '' = ''
+  @state() private input = ''
+  @state() private format: TimestampFormat = 'auto'
+  @state() private notice: 'status.copied' | 'status.copyFailed' | '' = ''
   private unsubscribe?: () => void
+
   connectedCallback() {
     super.connectedCallback()
     this.unsubscribe = subscribeToLocale(() => this.requestUpdate())
   }
+
   disconnectedCallback() {
     this.unsubscribe?.()
     super.disconnectedCallback()
   }
-  private clearResult() {
-    this.result = null
-    this.error = ''
-    this.detected = ''
+
+  private setInput(input: string) {
+    this.input = input
     this.notice = ''
   }
-  private convert(source: 'timestamp' | 'date') {
-    this.clearResult()
-    try {
-      this.result =
-        source === 'timestamp'
-          ? timestampToMilliseconds(this.timestamp, this.unit)
-          : dateToMilliseconds(this.date)
-      if (source === 'timestamp' && this.unit === 'auto')
-        this.detected =
-          this.timestamp.trim().replace(/^[+-]/, '').length === 10
-            ? 'seconds'
-            : 'milliseconds'
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'invalid'
-      this.error = (
-        ['empty', 'invalid', 'ambiguous', 'range'].includes(message)
-          ? message
-          : 'invalid'
-      ) as ConversionError
-    }
+
+  private selectFormat(format: TimestampFormat) {
+    this.format = format
+    this.notice = ''
   }
+
+  private useCurrentTime() {
+    const now = Date.now()
+    const value =
+      this.format === 'iso'
+        ? new Date(now).toISOString()
+        : this.format === 'seconds'
+          ? formatTimestampSeconds(now)
+          : String(now)
+    this.setInput(value)
+  }
+
+  private async changeUnit(format: TimestampFormat) {
+    this.selectFormat(format)
+    await this.updateComplete
+    this.renderRoot.querySelector<HTMLTextAreaElement>('#result-iso')?.focus()
+  }
+
   private async copy(value: string) {
+    const { input, format } = this
+    let notice: typeof this.notice
     try {
       await copyText(value)
-      this.notice = 'copied'
+      notice = 'status.copied'
     } catch {
-      this.notice = 'failed'
+      notice = 'status.copyFailed'
     }
+    if (this.input === input && this.format === format) this.notice = notice
   }
-  private resultRow(
-    label: TranslationKey,
-    copyLabel: TranslationKey,
-    value: string,
-  ) {
+
+  private resultRow(field: keyof typeof resultFields, value: string) {
+    const [label, copyLabel] = resultFields[field]
     return html`<div class="result">
-      <label>
-        ${t(label)}<textarea
+      <label for="result-${field}">${t(label)}</label>
+      <div class="result-value-row">
+        <textarea
+          id="result-${field}"
           class="result-value"
           rows="1"
           readonly
           .value=${value}
         ></textarea>
-      </label>
-      ${renderCopyButton(t(copyLabel), () => this.copy(value))}
+        ${renderCopyButton(t(copyLabel), () => this.copy(value), !value)}
+      </div>
     </div>`
   }
+
   render() {
-    const date = this.result === null ? null : new Date(this.result)
-    const errorKeys: Record<ConversionError, TranslationKey> = {
-      empty: 'timestamp.errorEmpty',
-      invalid: 'timestamp.errorInvalid',
-      ambiguous: 'timestamp.errorAmbiguous',
-      range: 'timestamp.errorRange',
-    }
+    const conversion = convertTimestamp(this.input, this.format)
+    const result = 'milliseconds' in conversion ? conversion : null
+    const error =
+      'error' in conversion && conversion.error !== 'empty'
+        ? conversion.error
+        : null
+    const { hint, example } = inputFormats[this.format]
+    const date = result ? new Date(result.milliseconds) : null
+    const iso = date?.toISOString() ?? ''
+    const local =
+      date?.toLocaleString(getLocale(), {
+        year: 'numeric',
+        month: 'numeric',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        fractionalSecondDigits: 3,
+        timeZoneName: 'short',
+      }) ?? ''
+    const alternate = result?.alternateUnit
+
     return html`<section class="tool" aria-labelledby="title">
-      <p class="eyebrow">${t('timestamp.eyebrow')}</p>
       <h1 id="title">${t('tools.timestamp.title')}</h1>
+      <div class="input-modes" role="group" aria-label=${t('timestamp.format')}>
+        ${(Object.keys(inputFormats) as TimestampFormat[]).map(
+          (format) =>
+            html`<button
+              type="button"
+              aria-pressed=${this.format === format}
+              @click=${() => this.selectFormat(format)}
+            >
+              <span aria-hidden="true" ?hidden=${this.format !== format}
+                >✓</span
+              >
+              ${t(inputFormats[format].label)}
+            </button>`,
+        )}
+      </div>
+
       <div class="panels">
         <div>
-          <label for="timestamp">${t('timestamp.timestamp')}</label
-          ><input
-            id="timestamp"
+          <label for="input" class="panel-title">${t('timestamp.input')}</label>
+          <input
+            id="input"
             type="text"
-            inputmode="decimal"
-            .value=${this.timestamp}
-            @input=${(e: Event) => {
-              this.timestamp = (e.target as HTMLInputElement).value
-              this.clearResult()
-            }}
+            placeholder=${example}
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby=${error ? 'input-hint input-error' : 'input-hint'}
+            aria-invalid=${Boolean(error)}
+            .value=${this.input}
+            @input=${(event: Event) =>
+              this.setInput((event.target as HTMLInputElement).value)}
           />
-          <label for="unit">${t('timestamp.unit')}</label
-          ><select
-            id="unit"
-            .value=${this.unit}
-            @change=${(e: Event) => {
-              this.unit = (e.target as HTMLSelectElement).value as Unit
-              this.clearResult()
-            }}
+          <p class="hint input-hint" id="input-hint">${t(hint)}</p>
+          <wa-button @click=${this.useCurrentTime}
+            >${t('timestamp.now')}</wa-button
           >
-            <option value="auto">${t('timestamp.auto')}</option>
-            <option value="seconds">${t('timestamp.seconds')}</option>
-            <option value="milliseconds">${t('timestamp.milliseconds')}</option>
-          </select>
-          <p class="hint">${t('timestamp.autoHint')}</p>
-          <wa-button variant="brand" @click=${() => this.convert('timestamp')}
-            >${t('timestamp.fromTimestamp')}</wa-button
-          >
+          ${
+            error
+              ? html`<p class="error" role="alert" id="input-error">
+                  ${t(error === 'range' ? 'timestamp.errorRange' : 'timestamp.errorInvalid')}
+                </p>`
+              : ''
+          }
         </div>
-        <div>
-          <label for="date">${t('timestamp.date')}</label
-          ><input
-            id="date"
-            type="text"
-            placeholder="2024-01-01T12:00:00+09:00"
-            .value=${this.date}
-            @input=${(e: Event) => {
-              this.date = (e.target as HTMLInputElement).value
-              this.clearResult()
-            }}
-          />
-          <p class="hint">${t('timestamp.dateHint')}</p>
-          <wa-button variant="brand" @click=${() => this.convert('date')}
-            >${t('timestamp.fromDate')}</wa-button
-          >
-        </div>
+
+        <section aria-labelledby="result-title">
+          <h2 id="result-title" class="panel-title">
+            ${t('timestamp.result')}
+          </h2>
+          <div class="results">
+            ${this.resultRow('iso', iso)}
+            ${this.resultRow('utc', iso.replace('T', ' ').replace('Z', ' UTC'))}
+            ${this.resultRow('local', local)}
+            <div class="numeric-results">
+              ${this.resultRow('seconds', result ? formatTimestampSeconds(result.milliseconds) : '')}
+              ${this.resultRow('milliseconds', result ? String(result.milliseconds) : '')}
+            </div>
+          </div>
+          ${
+            result && this.format === 'auto'
+              ? html`<div class="interpretation">
+                  <p class="hint" role="status">
+                    ${t(detectedLabels[result.format])}
+                  </p>
+                  ${
+                    alternate
+                      ? html`<wa-button
+                          @click=${() => this.changeUnit(alternate)}
+                        >
+                          ${t(alternate === 'seconds' ? 'timestamp.switchSeconds' : 'timestamp.switchMilliseconds')}
+                        </wa-button>`
+                      : ''
+                  }
+                </div>`
+              : ''
+          }
+          ${
+            this.notice
+              ? html`<p class="hint copy-notice" role="status">
+                  ${t(this.notice)}
+                </p>`
+              : ''
+          }
+        </section>
       </div>
-      <div class="actions">
-        <wa-button
-          @click=${() => {
-            const now = Date.now()
-            this.timestamp = String(now)
-            this.unit = 'milliseconds'
-            this.date = new Date(now).toISOString()
-            this.clearResult()
-            this.result = now
-          }}
-          >${t('timestamp.now')}</wa-button
-        >
-      </div>
-      ${this.error ? html`<p class="error" role="alert">${t(errorKeys[this.error])}</p>` : ''}
-      ${this.detected ? html`<p class="hint" role="status">${t(this.detected === 'seconds' ? 'timestamp.detectedSeconds' : 'timestamp.detectedMilliseconds')}</p>` : ''}
-      ${date && this.result !== null ? html`<div class="results">${this.resultRow('timestamp.seconds', 'timestamp.copySeconds', formatTimestampSeconds(this.result))}${this.resultRow('timestamp.milliseconds', 'timestamp.copyMilliseconds', String(this.result))}${this.resultRow('timestamp.utc', 'timestamp.copyUtc', date.toISOString().replace('T', ' ').replace('Z', ' UTC'))}${this.resultRow('timestamp.local', 'timestamp.copyLocal', date.toLocaleString(getLocale(), { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', fractionalSecondDigits: 3, timeZoneName: 'long' }))}${this.resultRow('timestamp.iso', 'timestamp.copyIso', date.toISOString())}</div>` : ''}
-      ${this.notice ? html`<p class="hint" role="status">${t(this.notice === 'copied' ? 'status.copied' : 'status.copyFailed')}</p>` : ''}
     </section>`
   }
+
   static styles = [
     toolStyles,
     css`
-      .eyebrow {
-        margin: 0 0 8px;
-        color: var(--tool-muted);
-        font-size: 0.875rem;
-      }
       h1 {
         margin-bottom: 24px;
       }
+      .input-modes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 20px;
+      }
+      .input-modes button {
+        min-width: 64px;
+        min-height: 48px;
+        padding: 0 16px;
+        border: 1px solid var(--app-border);
+        border-radius: 14px;
+        background: var(--tool-surface);
+        color: var(--tool-text);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .input-modes button[aria-pressed='true'] {
+        border-color: var(--tool-focus);
+        background: color-mix(
+          in srgb,
+          var(--tool-field),
+          var(--tool-primary) 12%
+        );
+      }
       .panels {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
         gap: 24px;
       }
-      label {
-        margin: 12px 0 8px;
-      }
-      input,
-      select {
-        box-sizing: border-box;
-        max-width: 100%;
-        min-height: 44px;
-        border: 1px solid transparent;
-        border-radius: 14px;
-        background: var(--tool-field);
-        color: var(--tool-text);
-        padding: 10px;
-        font: inherit;
+      .panel-title {
+        margin: 0 0 12px;
+        font-size: 1rem;
+        font-weight: 600;
       }
       input {
         display: block;
+        box-sizing: border-box;
         width: 100%;
-        margin-top: 8px;
-        font-variant-numeric: tabular-nums;
+        min-height: 54px;
+        padding: 12px;
+        border: 1px solid transparent;
+        border-radius: 16px;
+        background: var(--tool-field);
+        color: var(--tool-text);
+        font:
+          1rem ui-monospace,
+          monospace;
       }
       input::placeholder {
         color: var(--tool-muted);
         opacity: 1;
       }
       input:focus-visible,
-      select:focus-visible {
+      .input-modes button:focus-visible {
         outline: 2px solid var(--tool-focus);
         outline-offset: 3px;
       }
       .hint {
+        margin: 0;
         color: var(--tool-muted);
         font-size: 0.875rem;
         line-height: 1.5;
         word-break: keep-all;
         overflow-wrap: anywhere;
       }
-      .actions,
-      .results {
-        margin-top: 24px;
+      .input-hint {
+        margin: 8px 0 14px;
       }
-      .result {
+      .results,
+      .numeric-results {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+      .result label {
+        margin: 0 0 4px;
+        color: var(--tool-muted);
+        font-size: 0.875rem;
+      }
+      .result-value-row {
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: end;
         gap: 8px;
       }
-      .result label {
-        min-width: 0;
-        margin: 8px 0 0;
+      .interpretation {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 12px;
+        margin-top: 12px;
       }
-      .result-value {
+      .copy-notice {
         margin-top: 8px;
       }
-      wa-button:not([variant='brand']):hover::part(button) {
+      wa-button:not([disabled]):hover::part(button) {
         background: color-mix(in srgb, var(--tool-field), var(--tool-text) 8%);
       }
-      @media (max-width: 700px) {
-        .tool {
-          padding: 16px;
+      @media (min-width: 800px) {
+        .numeric-results {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
         }
+      }
+      @media (max-width: 720px) {
         .panels {
-          grid-template-columns: 1fr;
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @media (max-width: 450px) {
+        .input-modes {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .input-modes button {
+          padding-inline: 8px;
         }
       }
       @media (forced-colors: active) {
         input,
-        select {
+        .input-modes button {
           border-color: ButtonText;
+        }
+        .input-modes button[aria-pressed='true'] {
+          border-color: Highlight;
         }
       }
     `,

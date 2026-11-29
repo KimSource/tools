@@ -1,36 +1,64 @@
-export type Unit = 'auto' | 'seconds' | 'milliseconds'
-export type ConversionError = 'empty' | 'invalid' | 'ambiguous' | 'range'
+type TimestampUnit = 'seconds' | 'milliseconds'
+export type TimestampFormat = 'auto' | TimestampUnit | 'iso'
+type Conversion =
+  | {
+      milliseconds: number
+      format: Exclude<TimestampFormat, 'auto'>
+      alternateUnit: TimestampUnit | null
+    }
+  | { error: 'empty' | 'invalid' | 'range' }
 
 const LIMIT = 8640000000000000n
 
-export function timestampToMilliseconds(input: string, unit: Unit): number {
+export function convertTimestamp(
+  input: string,
+  format: TimestampFormat,
+): Conversion {
   const value = input.trim()
-  if (!value) throw new Error('empty')
+  if (!value) return { error: 'empty' }
+
   const match = /^([+-]?)(\d+)(?:\.(\d{1,3}))?$/.exec(value)
-  if (!match) throw new Error('invalid')
-  const digits = match[2]!
-  const fraction = match[3]
-  if (unit === 'auto') {
-    if (fraction || (digits.length !== 10 && digits.length !== 13))
-      throw new Error('ambiguous')
-    unit = digits.length === 10 ? 'seconds' : 'milliseconds'
+  if (format === 'iso' || (format === 'auto' && !match)) {
+    const milliseconds = dateToMilliseconds(value)
+    return milliseconds === null
+      ? { error: 'invalid' }
+      : { milliseconds, format: 'iso', alternateUnit: null }
   }
-  if (unit === 'milliseconds' && fraction) throw new Error('invalid')
-  let ms = BigInt(digits) * (unit === 'seconds' ? 1000n : 1n)
-  if (fraction) ms += BigInt(fraction.padEnd(3, '0'))
-  if (match[1] === '-') ms = -ms
-  if (ms < -LIMIT || ms > LIMIT) throw new Error('range')
-  return Number(ms)
+
+  if (!match) return { error: 'invalid' }
+  const [, sign, digits, fraction] = match
+  const significantDigits = digits!.replace(/^0+/, '') || '0'
+  const detectedUnit =
+    fraction || significantDigits.length <= 10 ? 'seconds' : 'milliseconds'
+  const unit = format === 'auto' ? detectedUnit : format
+  if (unit === 'milliseconds' && fraction) return { error: 'invalid' }
+
+  const whole = BigInt(significantDigits)
+  const magnitude =
+    unit === 'seconds'
+      ? whole * 1000n + (fraction ? BigInt(fraction.padEnd(3, '0')) : 0n)
+      : whole
+  if (magnitude > LIMIT) return { error: 'range' }
+
+  let alternateUnit: TimestampUnit | null = null
+  if (format === 'auto' && !fraction) {
+    if (unit === 'seconds') alternateUnit = 'milliseconds'
+    else if (whole <= LIMIT / 1000n) alternateUnit = 'seconds'
+  }
+
+  return {
+    milliseconds: Number(sign === '-' ? -magnitude : magnitude),
+    format: unit,
+    alternateUnit,
+  }
 }
 
-export function dateToMilliseconds(input: string): number {
-  const value = input.trim()
-  if (!value) throw new Error('empty')
+function dateToMilliseconds(value: string): number | null {
   const match =
     /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?(Z|[+-]\d{2}:\d{2})$/.exec(
       value,
     )
-  if (!match) throw new Error('invalid')
+  if (!match) return null
   const [, year, month, day, hour, minute, second = '0', , zone] = match
   const y = Number(year),
     m = Number(month),
@@ -48,10 +76,9 @@ export function dateToMilliseconds(input: string): number {
     (zone !== 'Z' &&
       (Number(zone!.slice(1, 3)) > 23 || Number(zone!.slice(4)) > 59))
   )
-    throw new Error('invalid')
+    return null
   const ms = Date.parse(value)
-  if (!Number.isFinite(ms)) throw new Error('range')
-  return ms
+  return Number.isFinite(ms) ? ms : null
 }
 
 export function formatTimestampSeconds(ms: number): string {
