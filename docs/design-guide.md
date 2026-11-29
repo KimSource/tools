@@ -70,7 +70,11 @@ Local Tools는 **넉넉하고 차분하지만, 입력과 결과는 빠르게 읽
 
 ### 입력과 결과
 
-입력창에는 연결된 `label`을 제공한다. Placeholder는 라벨을 대체하지 않는다. JSON Formatter는 네이티브 `textarea`를 사용하고, 결과에는 `readonly`를 지정한다. 같은 외형을 얻기 위해 Web Awesome 입력 컴포넌트로 교체할 필요는 없다.
+입력창에는 연결된 `label`을 제공한다. Placeholder는 라벨을 대체하지 않는다.
+
+빈 칸에서 시작하는 방법을 보여줄 때 placeholder를 쓴다. 자유 입력에는 `Markdown을 입력하세요`처럼 짧은 행동 안내를, 형식이 있는 입력에는 `예: #3366cc`처럼 실제로 입력할 수 있는 예시를 쓴다. `YYYY-MM-DD`처럼 형식 자체가 명확하면 형식만 표시할 수 있다. 기본값은 실제 입력값으로 제공한다. 허용 범위나 입력 단위처럼 입력 중에도 확인해야 할 정보는 라벨이나 연결된 도움말에 둔다.
+
+JSON Formatter는 네이티브 `textarea`를 사용하고, 결과에는 `readonly`를 지정한다. 같은 외형을 얻기 위해 Web Awesome 입력 컴포넌트로 교체할 필요는 없다.
 
 테두리는 기본적으로 투명하게 두되 포커스는 2px outline과 3px offset으로 표시한다. 결과는 선택·복사할 수 있게 유지하고, 긴 내용 때문에 페이지 전체가 가로로 넘치지 않게 한다. 복사 버튼과 나란히 놓인 읽기 전용 결과는 공간이 부족하면 줄바꿈한다.
 
@@ -105,7 +109,7 @@ export class ExampleTool extends LitElement {
 }
 ```
 
-공유 스타일은 `.tool`, `.description`, `.check`, `.error`, `.result-actions span`과 `h1`, `label`, `input[type='checkbox']`, `textarea`, `wa-button`을 대상으로 한다. 사용하는 도구의 Shadow DOM 전체에 적용되므로 기존 마크업과 충돌을 확인한다.
+공유 스타일은 `.tool`, `.description`, `.check`, `.error`, `.result-actions span`과 `h1`, `label`, `input[type='checkbox']`, `input::placeholder`, `textarea`, `wa-button`을 대상으로 한다. 사용하는 도구의 Shadow DOM 전체에 적용되므로 기존 마크업과 충돌을 확인한다.
 
 CSS custom properties는 Shadow DOM 안으로 상속되지만, 전역 `wa-button::part(button)` 선택자가 다른 Lit 컴포넌트 내부의 버튼까지 관통하지는 않는다. 따라서 `::part()` 규칙은 공유 `CSSResult`로 각 도구에 포함한다. Web Awesome의 지원 part 이름은 설치된 버전에서 확인한다.
 

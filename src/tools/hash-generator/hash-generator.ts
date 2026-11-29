@@ -149,6 +149,7 @@ export class HashGeneratorTool extends LitElement {
   private renderTextInput() {
     return html`<textarea
         id="input"
+        placeholder=${t('hash.inputPlaceholder')}
         .value=${this.input}
         aria-describedby="input-hint"
         @input=${(event: Event) => {

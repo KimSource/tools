@@ -107,6 +107,7 @@ export const toolStyles = css`
       monospace;
     resize: vertical;
   }
+  input::placeholder,
   textarea::placeholder {
     color: var(--tool-muted);
     opacity: 1;

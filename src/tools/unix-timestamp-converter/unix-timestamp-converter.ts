@@ -293,10 +293,6 @@ export class UnixTimestampConverter extends LitElement {
           1rem ui-monospace,
           monospace;
       }
-      input::placeholder {
-        color: var(--tool-muted);
-        opacity: 1;
-      }
       input:focus-visible,
       .input-modes button:focus-visible {
         outline: 2px solid var(--tool-focus);

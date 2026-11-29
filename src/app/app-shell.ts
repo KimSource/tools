@@ -122,6 +122,7 @@ export class AppShell extends LitElement {
           <input
             id="tool-search"
             type="search"
+            placeholder=${t('tools.searchPlaceholder')}
             .value=${this.searchQuery}
             @input=${(event: Event) => {
               this.searchQuery = (event.target as HTMLInputElement).value
@@ -301,6 +302,10 @@ export class AppShell extends LitElement {
       background: var(--home-field);
       color: var(--app-text);
       font: inherit;
+    }
+    input[type='search']::placeholder {
+      color: var(--app-muted);
+      opacity: 1;
     }
     fieldset {
       display: flex;

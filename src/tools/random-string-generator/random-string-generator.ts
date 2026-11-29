@@ -95,6 +95,7 @@ export class RandomStringGenerator extends LitElement {
             min="1"
             max="256"
             step="1"
+            placeholder=${t('random.lengthPlaceholder')}
             .value=${this.length}
             aria-invalid=${this.error === 'length' || this.error === 'short'}
             aria-describedby=${this.error === 'length' || this.error === 'short' ? 'length-error' : ''}
@@ -113,6 +114,7 @@ export class RandomStringGenerator extends LitElement {
             min="1"
             max="100"
             step="1"
+            placeholder=${t('random.countPlaceholder')}
             .value=${this.count}
             aria-invalid=${this.error === 'count'}
             aria-describedby=${this.error === 'count' ? 'count-error' : ''}

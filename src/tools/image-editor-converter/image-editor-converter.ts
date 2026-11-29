@@ -338,6 +338,7 @@ export class ImageEditorConverter extends LitElement {
                         type="number"
                         min=${settings.mode === 'pixels' ? '1' : '0.000001'}
                         step=${settings.mode === 'pixels' ? '1' : 'any'}
+                        placeholder=${t(settings.mode === 'pixels' ? 'image.widthPlaceholder' : 'image.percentPlaceholder')}
                         .value=${settings.width}
                         @input=${(event: Event) => this.dimension('width', (event.target as HTMLInputElement).value)}
                       />
@@ -352,6 +353,7 @@ export class ImageEditorConverter extends LitElement {
                         type="number"
                         min=${settings.mode === 'pixels' ? '1' : '0.000001'}
                         step=${settings.mode === 'pixels' ? '1' : 'any'}
+                        placeholder=${t(settings.mode === 'pixels' ? 'image.heightPlaceholder' : 'image.percentPlaceholder')}
                         .value=${settings.height}
                         @input=${(event: Event) => this.dimension('height', (event.target as HTMLInputElement).value)}
                       />
@@ -396,6 +398,7 @@ export class ImageEditorConverter extends LitElement {
                             min="0"
                             max="100"
                             step="1"
+                            placeholder=${t('image.qualityPlaceholder')}
                             .value=${settings.quality}
                             @input=${(event: Event) => this.change({ quality: (event.target as HTMLInputElement).value })}
                           />`
@@ -410,6 +413,7 @@ export class ImageEditorConverter extends LitElement {
                             <input
                               id="background"
                               type="text"
+                              placeholder="#f3f4f6"
                               .value=${settings.background}
                               spellcheck="false"
                               @input=${(event: Event) => this.change({ background: (event.target as HTMLInputElement).value })}
