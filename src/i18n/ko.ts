@@ -388,7 +388,7 @@ export const ko = {
   'base64.textInput': '텍스트 입력',
   'base64.base64Input': 'Base64 입력',
   'base64.textPlaceholder': '인코딩할 텍스트를 입력하세요',
-  'base64.base64Placeholder': '디코딩할 Base64 문자열을 입력하세요',
+  'base64.base64Placeholder': '예: SGVsbG8=',
   'base64.encodedOutput': 'Base64 결과',
   'base64.decodedOutput': '텍스트 결과',
   'base64.outputPlaceholder': '변환 결과가 여기에 표시됩니다',

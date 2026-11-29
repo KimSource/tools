@@ -384,7 +384,7 @@ export const en = {
   'base64.textInput': 'Text input',
   'base64.base64Input': 'Base64 input',
   'base64.textPlaceholder': 'Enter text to encode',
-  'base64.base64Placeholder': 'Enter a Base64 string to decode',
+  'base64.base64Placeholder': 'e.g. SGVsbG8=',
   'base64.encodedOutput': 'Base64 result',
   'base64.decodedOutput': 'Text result',
   'base64.outputPlaceholder': 'The result appears here',
