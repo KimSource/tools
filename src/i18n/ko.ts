@@ -23,6 +23,9 @@ export const ko = {
   'image.percent': '백분율',
   'image.width': '가로',
   'image.height': '세로',
+  'image.widthPlaceholder': '예: 800',
+  'image.heightPlaceholder': '예: 600',
+  'image.percentPlaceholder': '예: 50',
   'image.keepAspect': '가로세로 비율 유지',
   'image.allowUpscale': '확대 허용',
   'image.editHelp':
@@ -34,6 +37,7 @@ export const ko = {
   'image.formatHelp':
     'PNG는 투명도를 유지하며 품질 조절이 없습니다. JPG·WebP 품질은 브라우저 인코더에 따라 다르며 용량 감소를 보장하지 않습니다.',
   'image.quality': '품질 (0–100)',
+  'image.qualityPlaceholder': '예: 80',
   'image.background': 'JPG 배경색 (HEX)',
   'image.backgroundPicker': 'JPG 배경색 선택',
   'image.backgroundHelp':

@@ -21,6 +21,9 @@ export const en = {
   'image.percent': 'Percentage',
   'image.width': 'Width',
   'image.height': 'Height',
+  'image.widthPlaceholder': 'e.g. 800',
+  'image.heightPlaceholder': 'e.g. 600',
+  'image.percentPlaceholder': 'e.g. 50',
   'image.keepAspect': 'Keep aspect ratio',
   'image.allowUpscale': 'Allow enlargement',
   'image.editHelp':
@@ -32,6 +35,7 @@ export const en = {
   'image.formatHelp':
     'PNG keeps transparency without a quality control. JPG and WebP quality depends on the browser encoder; a smaller file is not guaranteed.',
   'image.quality': 'Quality (0–100)',
+  'image.qualityPlaceholder': 'e.g. 80',
   'image.background': 'JPG background color (HEX)',
   'image.backgroundPicker': 'Choose JPG background color',
   'image.backgroundHelp':
