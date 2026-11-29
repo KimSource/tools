@@ -112,6 +112,7 @@ export const en = {
   'qr.read': 'Read',
   'qr.mode': 'QR mode',
   'qr.input': 'Text or URL',
+  'qr.inputPlaceholder': 'Enter text or a URL',
   'qr.size': 'Image size',
   'qr.generateAction': 'Generate QR code',
   'qr.preview': 'QR code preview',

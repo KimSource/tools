@@ -114,6 +114,7 @@ export const ko = {
   'qr.read': '읽기',
   'qr.mode': 'QR 모드',
   'qr.input': '텍스트 또는 URL',
+  'qr.inputPlaceholder': '텍스트 또는 URL을 입력하세요',
   'qr.size': '이미지 크기',
   'qr.generateAction': 'QR 코드 생성',
   'qr.preview': 'QR 코드 미리보기',

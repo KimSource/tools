@@ -162,6 +162,7 @@ export class QrCodeTool extends LitElement {
               <label for="input">${t('qr.input')}</label>
               <textarea
                 id="input"
+                placeholder=${t('qr.inputPlaceholder')}
                 .value=${this.input}
                 @input=${(e: Event) => {
                   this.input = (e.target as HTMLTextAreaElement).value
