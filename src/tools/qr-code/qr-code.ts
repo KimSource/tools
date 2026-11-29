@@ -3,7 +3,7 @@ import { customElement, state } from 'lit/decorators.js'
 import '@awesome.me/webawesome/dist/components/button/button.js'
 import { subscribeToLocale, t } from '../../i18n/i18n'
 import type { TranslationKey } from '../../i18n/en'
-import { copyText } from '../../services/clipboard'
+import { copyText, readPastedImages } from '../../services/clipboard'
 import { downloadBlob, readImagePixels } from '../../services/files'
 import { renderCopyButton } from '../../theme/copy-button'
 import { toolStyles } from '../../theme/tool-styles'
@@ -74,7 +74,14 @@ export class QrCodeTool extends LitElement {
             : 'qr.imageInvalid'
     }
   }
-  private async read(files: FileList | null) {
+  private paste(event: ClipboardEvent) {
+    if (this.mode !== 'read') return
+    const images = readPastedImages(event)
+    if (!images.length) return
+    event.preventDefault()
+    void this.read(images)
+  }
+  private async read(files: FileList | readonly File[] | null) {
     this.clear()
     const sequence = this.sequence
     if (!files?.length) return
@@ -125,7 +132,11 @@ export class QrCodeTool extends LitElement {
   }
   render() {
     const url = this.result === null ? null : safeUrl(this.result)
-    return html`<section class="tool" aria-labelledby="title">
+    return html`<section
+      class="tool"
+      aria-labelledby="title"
+      @paste=${this.paste}
+    >
       <h1 id="title">${t('tools.qr.title')}</h1>
       <div class="actions modes" role="group" aria-label=${t('qr.mode')}>
         <wa-button
@@ -224,11 +235,14 @@ export class QrCodeTool extends LitElement {
                   void this.read(event.dataTransfer?.files ?? null)
                 }}
               >
-                <p class="hint">${t('qr.drop')}</p>
+                <p class="hint" id="image-input-hint">
+                  ${t('qr.imageInputHint')}
+                </p>
                 <label for="file">${t('qr.file')}</label
                 ><input
                   id="file"
                   type="file"
+                  aria-describedby="image-input-hint"
                   accept="image/png,image/jpeg,image/webp"
                   @change=${(e: Event) => {
                     const input = e.target as HTMLInputElement
