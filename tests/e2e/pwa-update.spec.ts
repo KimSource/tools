@@ -30,11 +30,19 @@ test('detects, postpones, and accepts a production update', async ({
   await expect(page.getByRole('button', { name: 'Update' })).toBeVisible({
     timeout: 10000,
   })
-  await page.locator('header').getByRole('button', { name: 'Update' }).click()
-  await expect(page.getByText('Your current input may be lost.')).toBeVisible()
+  const language = page.locator('app-header wa-dropdown').first()
+  await language.locator('[slot="trigger"]').click()
+  await language.locator('wa-dropdown-item[value="ko"]').click()
+  await page.locator('header').getByRole('button', { name: '업데이트' }).click()
+  await expect(
+    page.getByText('현재 작업 중인 입력이 사라질 수 있습니다.'),
+  ).toBeVisible()
   const dialog = page.locator('wa-dialog')
-  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect(dialog.getByRole('button', { name: '닫기' })).toBeVisible()
+  await dialog.getByRole('button', { name: '취소' }).click()
   await expect(dialog).not.toHaveAttribute('open', '')
+  await language.locator('[slot="trigger"]').click()
+  await language.locator('wa-dropdown-item[value="en"]').click()
   await expect(page.getByLabel('Input JSON')).toHaveValue('{"before":"update"}')
   await page.getByRole('button', { name: 'Format', exact: true }).click()
   await expect(page.getByLabel('Output')).toHaveValue(

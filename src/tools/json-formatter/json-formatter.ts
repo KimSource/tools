@@ -1,4 +1,5 @@
 import { LitElement, css, html } from 'lit'
+import { keyed } from 'lit/directives/keyed.js'
 import { renderCopyButton } from '../../theme/copy-button'
 import { toolStyles } from '../../theme/tool-styles'
 import { customElement, state } from 'lit/decorators.js'
@@ -69,6 +70,9 @@ export class JsonFormatterTool extends LitElement {
   }
 
   render() {
+    // Web Awesome refreshes the selected label when the option's slot changes.
+    const indent2 = t('json.indent2')
+    const indent4 = t('json.indent4')
     return html`<section class="tool" aria-labelledby="title">
       <h1 id="title">${t('tools.jsonFormatter.title')}</h1>
       <p class="description">${t('tools.jsonFormatter.description')}</p>
@@ -100,8 +104,10 @@ export class JsonFormatterTool extends LitElement {
             this.output = ''
             this.notice = ''
           }}
-          ><wa-option value="2">${t('json.indent2')}</wa-option
-          ><wa-option value="4">${t('json.indent4')}</wa-option></wa-select
+          ><wa-option value="2">${keyed(indent2, indent2)}</wa-option
+          ><wa-option value="4"
+            >${keyed(indent4, indent4)}</wa-option
+          ></wa-select
         ><wa-button
           appearance="plain"
           @click=${() => {
