@@ -172,12 +172,13 @@ export class DateCalculator extends LitElement {
                         min="0"
                         max="9999"
                         step="1"
+                        aria-describedby="amount-hint"
                         .value=${this.amounts[key]}
                         @input=${(event: Event) => this.setAmount(key, event)}
                     /></label>`,
                 )}
               </div>
-              <p class="hint">${t('date.amountHint')}</p>
+              <p class="hint" id="amount-hint">${t('date.amountHint')}</p>
               <p class="hint">${t('date.rule')}</p>
             `
       }
@@ -226,10 +227,6 @@ export class DateCalculator extends LitElement {
       }
       input {
         font-variant-numeric: tabular-nums;
-      }
-      input::placeholder {
-        color: var(--tool-muted);
-        opacity: 1;
       }
       input:focus-visible,
       select:focus-visible {

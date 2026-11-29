@@ -166,7 +166,8 @@ export const en = {
     'Dates only, 0001-01-01 to 9999-12-31. Business days and holidays are not considered.',
   'date.rule':
     'Years and months are applied together before weeks and days. If the target month has no matching day, its last day is used. Reversing an operation may not restore the original date.',
-  'date.amountHint': 'Enter whole numbers from 0 to 9999.',
+  'date.amountHint':
+    'Enter whole numbers from 0 to 9999. Enter 0 for any unit you don’t use.',
   'date.empty': 'Enter all required dates.',
   'date.invalid': 'Enter a valid date in YYYY-MM-DD format.',
   'date.range': 'Date or result is outside the supported range.',
