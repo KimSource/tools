@@ -75,3 +75,43 @@ test('finds QR code through search and accepts a dropped image', async ({
   await expect(page.getByLabel('QR content')).toHaveValue('drop test')
   await expect(page.getByRole('link', { name: 'Open link' })).toHaveCount(0)
 })
+
+test('reads images pasted in read mode and keeps normal text paste in generate mode', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.setViewportSize({ width: 320, height: 760 })
+  await page.goto('/tools/#/qr-code')
+
+  const content = '붙여넣기 QR'
+  const input = page.getByLabel('Text or URL')
+  const preview = page.getByAltText('QR code preview')
+  await page.evaluate((text) => navigator.clipboard.writeText(text), content)
+  await input.focus()
+  await page.keyboard.press('ControlOrMeta+V')
+  await expect(input).toHaveValue(content)
+  await page.getByRole('button', { name: 'Generate QR code' }).click()
+  await expect(preview).toBeVisible()
+  await preview.evaluate(async (image: HTMLImageElement) => {
+    const png = await (await fetch(image.src)).blob()
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })])
+  })
+
+  await input.focus()
+  await page.keyboard.press('ControlOrMeta+V')
+  await expect(input).toHaveValue(content)
+
+  await page.getByRole('button', { name: 'Read', exact: true }).click()
+  const picker = page.getByLabel('Choose an image')
+  await expect(picker).toHaveAccessibleDescription(/paste \(Ctrl\+V or ⌘V\)/)
+  await page.keyboard.press('ControlOrMeta+V')
+  const result = page.getByLabel('QR content')
+  await expect(result).toHaveValue(content)
+
+  await page.evaluate(() => navigator.clipboard.writeText('plain text'))
+  await result.focus()
+  await page.keyboard.press('ControlOrMeta+V')
+  await expect(result).toHaveValue(content)
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})

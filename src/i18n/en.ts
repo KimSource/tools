@@ -117,18 +117,18 @@ export const en = {
   'qr.png': 'Download PNG',
   'qr.svg': 'Download SVG',
   'qr.file': 'Choose an image',
-  'qr.drop':
-    'Drop a PNG, JPEG or WebP image here, or choose a file. Maximum 10 MB and 16 megapixels.',
+  'qr.imageInputHint':
+    'Choose, drop or paste (Ctrl+V or ⌘V) a PNG, JPEG or WebP image. Maximum 10 MB and 16 megapixels.',
   'qr.result': 'QR content',
   'qr.open': 'Open link',
   'qr.empty': 'Enter text or a URL.',
   'qr.capacity': 'The input is too long for a QR code.',
-  'qr.fileType': 'Choose a PNG, JPEG or WebP image.',
+  'qr.fileType': 'Use a PNG, JPEG or WebP image.',
   'qr.fileSize': 'The file exceeds 10 MB.',
   'qr.imageSize': 'The image exceeds 16 megapixels.',
   'qr.imageInvalid': 'The image could not be read.',
   'qr.notFound': 'No QR code was found in the image.',
-  'qr.multiple': 'Choose one image at a time.',
+  'qr.multiple': 'Use one image at a time.',
   'qr.processing': 'Reading image…',
 
   'tools.dateCalculator.title': 'Date Calculator',

@@ -119,18 +119,18 @@ export const ko = {
   'qr.png': 'PNG 다운로드',
   'qr.svg': 'SVG 다운로드',
   'qr.file': '이미지 선택',
-  'qr.drop':
-    'PNG, JPEG 또는 WebP 이미지를 여기에 놓거나 파일을 선택하세요. 최대 10 MB, 1600만 픽셀입니다.',
+  'qr.imageInputHint':
+    'PNG, JPEG 또는 WebP 이미지를 선택하거나 여기에 놓거나 붙여넣으세요(Ctrl+V 또는 ⌘V). 최대 10 MB, 1600만 픽셀입니다.',
   'qr.result': 'QR 내용',
   'qr.open': '링크 열기',
   'qr.empty': '텍스트 또는 URL을 입력하세요.',
   'qr.capacity': '입력이 QR 코드 용량을 초과합니다.',
-  'qr.fileType': 'PNG, JPEG 또는 WebP 이미지를 선택하세요.',
+  'qr.fileType': 'PNG, JPEG 또는 WebP 이미지를 사용하세요.',
   'qr.fileSize': '파일 크기가 10 MB를 초과합니다.',
   'qr.imageSize': '이미지가 1600만 픽셀을 초과합니다.',
   'qr.imageInvalid': '이미지를 읽을 수 없습니다.',
   'qr.notFound': '이미지에서 QR 코드를 찾지 못했습니다.',
-  'qr.multiple': '이미지를 한 번에 하나만 선택하세요.',
+  'qr.multiple': '이미지를 한 번에 한 장씩 입력하세요.',
   'qr.processing': '이미지를 읽는 중…',
 
   'tools.dateCalculator.title': '날짜 계산기',
