@@ -332,6 +332,7 @@ export const ko = {
   'hash.textMode': '텍스트',
   'hash.fileMode': '파일',
   'hash.input': '텍스트 입력',
+  'hash.inputPlaceholder': '해시할 텍스트를 입력하세요',
   'hash.inputHint':
     '공백과 줄바꿈을 그대로 반영합니다. 빈 텍스트도 사용할 수 있습니다.',
   'hash.fileInput': '파일 입력',

@@ -329,6 +329,7 @@ export const en = {
   'hash.textMode': 'Text',
   'hash.fileMode': 'File',
   'hash.input': 'Text input',
+  'hash.inputPlaceholder': 'Enter text to hash',
   'hash.inputHint':
     'Whitespace and line breaks are included. Empty text is allowed.',
   'hash.fileInput': 'File input',
