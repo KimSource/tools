@@ -100,6 +100,7 @@ export const en = {
   'tools.markdown.title': 'Markdown Preview',
   'tools.markdown.description': 'Preview Markdown, tables and highlighted code',
   'markdown.input': 'Markdown input',
+  'markdown.inputPlaceholder': 'Enter Markdown',
   'markdown.preview': 'Preview',
   'markdown.policy':
     'Images are shown as text and are not loaded. Opening a link contacts its destination.',

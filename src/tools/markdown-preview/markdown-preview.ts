@@ -72,6 +72,7 @@ export class MarkdownPreviewTool extends LitElement {
           <label for="input">${t('markdown.input')}</label>
           <textarea
             id="input"
+            placeholder=${t('markdown.inputPlaceholder')}
             spellcheck="false"
             .value=${this.input}
             @input=${(event: Event) => {

@@ -102,6 +102,7 @@ export const ko = {
   'tools.markdown.title': 'Markdown 미리보기',
   'tools.markdown.description': 'Markdown과 표, 코드 강조 미리보기',
   'markdown.input': 'Markdown 입력',
+  'markdown.inputPlaceholder': 'Markdown을 입력하세요',
   'markdown.preview': '미리보기',
   'markdown.policy':
     '이미지는 텍스트로 표시하며 불러오지 않습니다. 링크를 열면 해당 사이트에 접속합니다.',
