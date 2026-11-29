@@ -191,6 +191,7 @@ export const en = {
     'A collection of personal tools that process data safely in your browser.',
   'tools.title': 'Tools',
   'tools.search': 'Search tools',
+  'tools.searchPlaceholder': 'Search by tool name or keyword',
   'tools.category': 'Category',
   'tools.all': 'All',
   'tools.noResults': 'No tools match your search and category.',

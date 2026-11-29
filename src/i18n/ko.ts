@@ -193,6 +193,7 @@ export const ko = {
     '브라우저 안에서 안전하게 처리하는 개인용 도구 모음입니다.',
   'tools.title': '도구',
   'tools.search': '도구 검색',
+  'tools.searchPlaceholder': '도구 이름이나 키워드를 검색하세요',
   'tools.category': '카테고리',
   'tools.all': '전체',
   'tools.noResults': '검색어와 카테고리에 맞는 도구가 없습니다.',
