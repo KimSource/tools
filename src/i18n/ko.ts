@@ -79,6 +79,7 @@ export const ko = {
   'tz.baseSearch': '기준 시간대 검색',
   'tz.base': '기준 시간대',
   'tz.targetSearch': '대상 시간대 검색',
+  'tz.searchPlaceholder': '예: 서울 또는 Asia/Seoul',
   'tz.target': '대상 시간대',
   'tz.add': '대상 추가',
   'tz.remove': '삭제',

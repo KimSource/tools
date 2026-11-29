@@ -77,6 +77,7 @@ export const en = {
   'tz.baseSearch': 'Search base time zones',
   'tz.base': 'Base time zone',
   'tz.targetSearch': 'Search target time zones',
+  'tz.searchPlaceholder': 'e.g. Seoul or Asia/Seoul',
   'tz.target': 'Target time zone',
   'tz.add': 'Add target',
   'tz.remove': 'Remove',

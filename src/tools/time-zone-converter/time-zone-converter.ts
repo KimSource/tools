@@ -147,6 +147,7 @@ export class TimeZoneConverter extends LitElement {
     return html`<label
         >${t(kind === 'base' ? 'tz.baseSearch' : 'tz.targetSearch')}<input
           type="search"
+          placeholder=${t('tz.searchPlaceholder')}
           .value=${search}
           @input=${(e: Event) => {
             const v = (e.target as HTMLInputElement).value
