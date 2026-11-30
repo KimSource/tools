@@ -1,4 +1,31 @@
 export const en = {
+  'tools.mapsCid.title': 'Google Maps CID Extractor',
+  'tools.mapsCid.description':
+    'Convert a place CID and generate a Google Maps link.',
+  'tag.map': 'Maps',
+  'mapsCid.input': 'Google Maps URL or CID',
+  'mapsCid.placeholder':
+    'e.g. https://maps.google.com/?cid=11885663895765773631',
+  'mapsCid.hint':
+    'Paste a full Google Maps URL or enter a decimal CID or a hexadecimal CID with a 0x prefix.',
+  'mapsCid.result': 'Result',
+  'mapsCid.decimal': 'Decimal CID',
+  'mapsCid.hexadecimal': 'Hexadecimal CID',
+  'mapsCid.mapsUrl': 'Google Maps link',
+  'mapsCid.copyDecimal': 'Copy decimal CID',
+  'mapsCid.copyHexadecimal': 'Copy hexadecimal CID',
+  'mapsCid.copyMapsUrl': 'Copy Google Maps link',
+  'mapsCid.error.invalid':
+    'Check the URL or enter a decimal CID or a hexadecimal CID with a 0x prefix.',
+  'mapsCid.error.range': 'Enter a CID between 0 and 18446744073709551615.',
+  'mapsCid.error.unsupportedUrl':
+    'Enter a Google Maps URL from google.com or google.co.kr.',
+  'mapsCid.error.shortUrl':
+    'Open the short link and paste the full Google Maps URL from the address bar.',
+  'mapsCid.error.missingCid':
+    'No CID found. Use a URL with ?cid= or a full Google Maps place URL containing a CID.',
+  'mapsCid.error.conflictingCid':
+    'This URL contains different CIDs. Enter the CID you want directly.',
   'tools.image.title': 'Image Editor / Converter',
   'tools.image.description': 'Resize and convert a still image on your device',
   'tag.image': 'Image',

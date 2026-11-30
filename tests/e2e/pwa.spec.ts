@@ -313,6 +313,36 @@ test('opens the timestamp converter for the first time offline', async ({
   await expect(copyIcon).toHaveAttribute('fill', 'currentColor')
 })
 
+test('extracts and copies a Google Maps CID on the first offline visit', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/tools/')
+  await expect(
+    page
+      .locator('[data-tool-id="google-maps-cid"]')
+      .getByText('Available offline', { exact: true }),
+  ).toBeVisible()
+  await context.setOffline(true)
+  await page.goto('/tools/#/google-maps-cid')
+  await page.reload()
+  await page
+    .getByLabel('Google Maps URL or CID')
+    .fill('https://maps.google.com/?cid=11885663895765773631')
+  await expect(page.getByLabel('Hexadecimal CID', { exact: true })).toHaveValue(
+    '0xa4f25c571acded3f',
+  )
+  const copyIcon = page.locator(
+    'wa-button[title="Copy hexadecimal CID"] wa-icon[src="/tools/font-awesome/copy.svg"] svg path',
+  )
+  await expect(copyIcon).toBeVisible()
+  await page.getByRole('button', { name: 'Copy hexadecimal CID' }).click()
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toBe('0xa4f25c571acded3f')
+})
+
 test('searches and opens a tool offline after cache preparation', async ({
   page,
   context,
