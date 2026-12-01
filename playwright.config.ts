@@ -7,6 +7,7 @@ export default defineConfig({
     '**/base64.spec.ts',
     '**/color-converter.spec.ts',
     '**/date-calculator.spec.ts',
+    '**/google-maps-cid.spec.ts',
     '**/time-zone-converter.spec.ts',
     '**/hash-generator.spec.ts',
     '**/locale-messages.spec.ts',

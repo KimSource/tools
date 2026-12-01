@@ -22,6 +22,7 @@ export const tags = {
   random: 'tag.random',
   qr: 'tag.qr',
   image: 'tag.image',
+  map: 'tag.map',
 } as const satisfies Record<string, TranslationKey>
 export type TagId = keyof typeof tags
 
@@ -88,6 +89,30 @@ const copyButtonOfflineAssets = [
 ] as const
 
 export const toolRegistry: readonly ToolDefinition[] = [
+  {
+    id: 'google-maps-cid',
+    category: 'text-data',
+    tags: ['map', 'query'],
+    keywords: [
+      'google maps',
+      'cid',
+      'hexadecimal',
+      '구글 지도',
+      '지도 링크',
+      '16진수',
+    ],
+    titleKey: 'tools.mapsCid.title',
+    descriptionKey: 'tools.mapsCid.description',
+    elementTag: 'google-maps-cid-tool',
+    offlineAssetPatterns: [
+      'google-maps-cid-',
+      'tool-styles-',
+      ...copyButtonOfflineAssets,
+    ],
+    load: async () => {
+      await import('../tools/google-maps-cid')
+    },
+  },
   {
     id: 'image-editor-converter',
     category: 'image-design',

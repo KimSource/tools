@@ -1,6 +1,34 @@
 import type { TranslationKey } from './en'
 
 export const ko = {
+  'tools.mapsCid.title': 'Google Maps CID 추출기',
+  'tools.mapsCid.description':
+    '장소 CID를 변환하고 Google Maps 링크를 만듭니다.',
+  'tag.map': '지도',
+  'mapsCid.input': 'Google Maps URL 또는 CID',
+  'mapsCid.placeholder':
+    '예: https://maps.google.com/?cid=11885663895765773631',
+  'mapsCid.hint':
+    '전체 Google Maps URL을 붙여넣거나 10진수 또는 0x로 시작하는 16진수 CID를 입력하세요.',
+  'mapsCid.result': '결과',
+  'mapsCid.decimal': '10진수 CID',
+  'mapsCid.hexadecimal': '16진수 CID',
+  'mapsCid.mapsUrl': 'Google Maps 링크',
+  'mapsCid.copyDecimal': '10진수 CID 복사',
+  'mapsCid.copyHexadecimal': '16진수 CID 복사',
+  'mapsCid.copyMapsUrl': 'Google Maps 링크 복사',
+  'mapsCid.error.invalid':
+    'URL을 확인하거나 10진수 또는 0x로 시작하는 16진수 CID를 입력하세요.',
+  'mapsCid.error.range':
+    'CID는 0부터 18446744073709551615까지 입력할 수 있습니다.',
+  'mapsCid.error.unsupportedUrl':
+    'google.com 또는 google.co.kr의 Google Maps URL을 입력하세요.',
+  'mapsCid.error.shortUrl':
+    '짧은 링크를 연 뒤 주소창의 전체 Google Maps URL을 붙여넣으세요.',
+  'mapsCid.error.missingCid':
+    'CID를 찾지 못했습니다. ?cid=가 있는 URL이나 CID가 포함된 전체 장소 URL을 입력하세요.',
+  'mapsCid.error.conflictingCid':
+    'URL에 서로 다른 CID가 있습니다. 필요한 CID를 직접 입력하세요.',
   'tools.image.title': '이미지 편집 / 변환',
   'tools.image.description': '정지 이미지의 크기와 포맷을 기기 안에서 변환',
   'tag.image': '이미지',
