@@ -2,7 +2,7 @@ import '@awesome.me/webawesome/dist/styles/webawesome.css'
 import '@awesome.me/webawesome/dist/components/button/button.js'
 import './app-header'
 import './update-confirm-dialog'
-import { LitElement, css } from 'lit'
+import { LitElement, css, svg } from 'lit'
 import { html, unsafeStatic } from 'lit/static-html.js'
 import { customElement } from 'lit/decorators.js'
 import { navigate, parseHash, subscribeToRoute, type Route } from './router'
@@ -48,6 +48,8 @@ export class AppShell extends LitElement {
   private updateAvailable = isUpdateAvailable()
   private confirmUpdateOpen = false
   private offlineReady = new Set<string>()
+  private offlineChecked = false
+  private offlineUnknown = false
   connectedCallback() {
     super.connectedCallback()
     this.unsubscribe = subscribeToRoute((route) => {
@@ -64,16 +66,31 @@ export class AppShell extends LitElement {
     void this.refreshOfflineStatus()
   }
   private async refreshOfflineStatus() {
-    await navigator.serviceWorker?.ready
-    const ready = await Promise.all(
-      toolRegistry.map(
-        async (tool) =>
-          [tool.id, await areAssetsCached(tool.offlineAssetPatterns)] as const,
-      ),
-    )
-    this.offlineReady = new Set(
-      ready.filter(([, isReady]) => isReady).map(([id]) => id),
-    )
+    this.offlineUnknown = false
+    try {
+      if (!('serviceWorker' in navigator) || !('caches' in window)) {
+        this.offlineUnknown = true
+      } else {
+        await navigator.serviceWorker.ready
+        {
+          const ready = await Promise.all(
+            toolRegistry.map(
+              async (tool) =>
+                [
+                  tool.id,
+                  await areAssetsCached(tool.offlineAssetPatterns),
+                ] as const,
+            ),
+          )
+          this.offlineReady = new Set(
+            ready.filter(([, isReady]) => isReady).map(([id]) => id),
+          )
+        }
+      }
+    } catch {
+      this.offlineUnknown = true
+    }
+    this.offlineChecked = true
     this.requestUpdate()
   }
   disconnectedCallback() {
@@ -164,10 +181,12 @@ export class AppShell extends LitElement {
                 ${filteredTools.map(
                   (tool) =>
                     html`<article class="tool-card" data-tool-id=${tool.id}>
-                      <span class="tool-icon" aria-hidden="true">{ }</span>
+                      <div class="card-header">
+                        <span class="tool-icon" aria-hidden="true">{ }</span>
+                        ${this.renderOfflineStatus(tool.id)}
+                      </div>
                       <h3>${t(tool.titleKey)}</h3>
                       <p>${t(tool.descriptionKey)}</p>
-                      ${this.offlineReady.has(tool.id) ? html`<p class="tool-availability">${t('tools.offlineReady')}</p>` : ''}
                       <wa-button @click=${() => navigate(tool.id)}
                         >${t('actions.open')}</wa-button
                       >
@@ -197,6 +216,40 @@ export class AppShell extends LitElement {
         >`
     return html`${this.offlineReady.has(tool.id) ? html`<p class="tool-availability">${t('tools.offlineReady')}</p>` : ''}
     ${unsafeStatic(`<${tool.elementTag}></${tool.elementTag}>`)}`
+  }
+  private renderOfflineStatus(id: string) {
+    const state =
+      !this.offlineChecked || this.offlineUnknown
+        ? 'unknown'
+        : this.offlineReady.has(id)
+          ? 'ready'
+          : 'missing'
+    const label = t(
+      state === 'ready'
+        ? 'tools.offlineReady'
+        : state === 'missing'
+          ? 'tools.offlineMissing'
+          : 'tools.offlineUnknown',
+    )
+    return html`<div class="offline-status ${state}">
+      <details>
+        <summary aria-label=${label} title=${label}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            ${
+              state === 'ready'
+                ? svg`<path d="m8 12 2.6 2.6L16.5 9" />`
+                : state === 'missing'
+                  ? svg`<path d="M12 7v9m-3-3 3 3 3-3" />`
+                  : svg`<path
+                    d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.2-1.5 2.5M12 17h.01"
+                  />`
+            }
+          </svg>
+        </summary>
+      </details>
+      <span class="offline-tooltip">${label}</span>
+    </div>`
   }
   private openUpdateDialog() {
     this.confirmUpdateOpen = true
@@ -375,9 +428,70 @@ export class AppShell extends LitElement {
     .tool-card p {
       margin: 0 0 12px;
     }
-    .tool-card .tool-availability {
-      color: var(--app-muted);
-      font-weight: 400;
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .offline-status {
+      position: relative;
+      color: light-dark(#8a5b00, #ffd477);
+    }
+    .offline-status.ready {
+      color: light-dark(#187342, #75dba2);
+    }
+    .offline-status.missing {
+      color: light-dark(#2563eb, #83afff);
+    }
+    .offline-status summary {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      cursor: pointer;
+      list-style: none;
+      border-radius: 8px;
+    }
+    .offline-status summary::-webkit-details-marker {
+      display: none;
+    }
+    .offline-status summary:focus-visible {
+      outline: 2px solid var(--home-accent);
+      outline-offset: 2px;
+    }
+    .offline-status svg {
+      width: 24px;
+      height: 24px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .offline-status.missing circle {
+      stroke-dasharray: 1 3;
+    }
+    .offline-tooltip {
+      position: absolute;
+      z-index: 2;
+      right: 0;
+      top: 100%;
+      width: max-content;
+      max-width: 200px;
+      padding: 8px;
+      border: 1px solid var(--app-border);
+      border-radius: 8px;
+      background: var(--app-surface);
+      color: var(--app-text);
+      font-size: 0.875rem;
+    }
+    .offline-status .offline-tooltip {
+      display: none;
+    }
+    .offline-status:has(details[open]) .offline-tooltip,
+    .offline-status:hover .offline-tooltip,
+    .offline-status:focus-within .offline-tooltip {
+      display: block;
     }
     .tool-icon {
       display: grid;

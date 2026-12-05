@@ -25,7 +25,7 @@ test('loads the manifest and works offline after the service worker is ready', a
   await page.reload()
   const jsonToolCard = page.locator('[data-tool-id="json-formatter"]')
   await expect(
-    jsonToolCard.getByText('Available offline', { exact: true }),
+    jsonToolCard.getByLabel('Available offline', { exact: true }),
   ).toBeVisible()
   await expect
     .poll(() =>
@@ -79,7 +79,7 @@ test('shows header icons and changes settings while offline', async ({
   await expect(
     page
       .locator('[data-tool-id="json-formatter"]')
-      .getByText('Available offline', { exact: true }),
+      .getByLabel('Available offline', { exact: true }),
   ).toBeVisible()
   await context.setOffline(true)
   await page.reload()
@@ -127,7 +127,7 @@ test('keeps offline badges when other scripts and styles are injected', async ({
   await page.goto('/tools/')
   const cards = page.locator('.tool-card')
   await expect(
-    cards.first().getByText('Available offline', { exact: true }),
+    cards.first().getByLabel('Available offline', { exact: true }),
   ).toBeVisible()
   const toolCount = await cards.count()
 
@@ -151,7 +151,7 @@ test('keeps offline badges when other scripts and styles are injected', async ({
   await expect(page.getByLabel('Input JSON')).toBeVisible()
   await page.goto('/tools/#/')
   await expect(
-    cards.getByText('Available offline', { exact: true }),
+    cards.getByLabel('Available offline', { exact: true }),
   ).toHaveCount(toolCount)
 })
 
@@ -161,7 +161,7 @@ test('does not use an old tool cache when the current tool asset is missing', as
   await page.goto('/tools/')
   const jsonToolCard = page.locator('[data-tool-id="json-formatter"]')
   await expect(
-    jsonToolCard.getByText('Available offline', { exact: true }),
+    jsonToolCard.getByLabel('Available offline', { exact: true }),
   ).toBeVisible()
   await page.evaluate(async () => {
     for (const name of await caches.keys()) {
@@ -186,7 +186,7 @@ test('does not use an old tool cache when the current tool asset is missing', as
     await shell.updateComplete
   })
   await expect(
-    jsonToolCard.getByText('Available offline', { exact: true }),
+    jsonToolCard.getByLabel('Available offline', { exact: true }),
   ).toHaveCount(0)
 })
 
@@ -223,7 +223,7 @@ test('checks the copy icon before marking tools with copy buttons available offl
 }) => {
   await page.goto('/tools/')
   const jsonTool = page.locator('[data-tool-id="json-formatter"]')
-  const ready = jsonTool.getByText('Available offline', { exact: true })
+  const ready = jsonTool.getByLabel('Available offline', { exact: true })
   await expect(ready).toBeVisible()
   const removed = await page.evaluate(async () => {
     for (const cacheName of await caches.keys()) {
@@ -241,7 +241,7 @@ test('checks the copy icon before marking tools with copy buttons available offl
   await expect(
     page
       .locator('[data-tool-id="markdown-preview"]')
-      .getByText('Available offline', { exact: true }),
+      .getByLabel('Available offline', { exact: true }),
   ).toBeVisible()
   await expect(ready).toHaveCount(0)
 })
@@ -258,7 +258,7 @@ test('opens the hash generator for the first time offline', async ({
   await expect(
     page
       .locator('[data-tool-id="hash-generator"]')
-      .getByText('Available offline', { exact: true }),
+      .getByLabel('Available offline', { exact: true }),
   ).toBeVisible()
   await context.setOffline(true)
   await page.goto('/tools/#/hash-generator')
@@ -310,7 +310,7 @@ test('opens the URL tool for the first time offline', async ({
   await expect(
     page
       .locator('[data-tool-id="url-encoder"]')
-      .getByText('Available offline', { exact: true }),
+      .getByLabel('Available offline', { exact: true }),
   ).toBeVisible()
   await context.setOffline(true)
   await page.goto('/tools/#/url-encoder')
@@ -333,7 +333,7 @@ test('opens the timestamp converter for the first time offline', async ({
   await expect(
     page
       .locator('[data-tool-id="unix-timestamp-converter"]')
-      .getByText('Available offline', { exact: true }),
+      .getByLabel('Available offline', { exact: true }),
   ).toBeVisible()
   await context.setOffline(true)
   await page.goto('/tools/#/unix-timestamp-converter')
@@ -357,7 +357,7 @@ test('extracts and copies a Google Maps CID on the first offline visit', async (
   await expect(
     page
       .locator('[data-tool-id="google-maps-cid"]')
-      .getByText('Available offline', { exact: true }),
+      .getByLabel('Available offline', { exact: true }),
   ).toBeVisible()
   await context.setOffline(true)
   await page.goto('/tools/#/google-maps-cid')
@@ -386,7 +386,7 @@ test('searches and opens a tool offline after cache preparation', async ({
   await expect(
     page
       .locator('[data-tool-id="unix-timestamp-converter"]')
-      .getByText('Available offline'),
+      .getByLabel('Available offline'),
   ).toBeVisible()
   await context.setOffline(true)
   await page.reload()
@@ -416,7 +416,7 @@ test('opens the color converter for the first time offline', async ({
   await expect(
     page
       .locator('[data-tool-id="color-converter"]')
-      .getByText('Available offline', { exact: true }),
+      .getByLabel('Available offline', { exact: true }),
   ).toBeVisible()
   await context.setOffline(true)
   await page.goto('/tools/#/color-converter')
@@ -437,7 +437,7 @@ test('opens the random string generator for the first time offline', async ({
   await expect(
     page
       .locator('[data-tool-id="random-string-generator"]')
-      .getByText('Available offline', { exact: true }),
+      .getByLabel('Available offline', { exact: true }),
   ).toBeVisible()
   await context.setOffline(true)
   await page.goto('/tools/#/random-string-generator')
@@ -459,7 +459,7 @@ test('opens the date calculator for the first time offline', async ({
   await expect(
     page
       .locator('[data-tool-id="date-calculator"]')
-      .getByText('Available offline', { exact: true }),
+      .getByLabel('Available offline', { exact: true }),
   ).toBeVisible()
   await context.setOffline(true)
   await page.goto('/tools/#/date-calculator')
@@ -481,7 +481,7 @@ test('generates and reads a QR code on the first offline visit', async ({
   await expect(
     page
       .locator('[data-tool-id="qr-code"]')
-      .getByText('Available offline', { exact: true }),
+      .getByLabel('Available offline', { exact: true }),
   ).toBeVisible()
   await context.setOffline(true)
   await page.goto('/tools/#/qr-code')
@@ -509,7 +509,7 @@ test('opens Markdown preview for the first time offline', async ({
   await expect(
     page
       .locator('[data-tool-id="markdown-preview"]')
-      .getByText('Available offline', { exact: true }),
+      .getByLabel('Available offline', { exact: true }),
   ).toBeVisible()
   await context.setOffline(true)
   await page.goto('/tools/#/markdown-preview')
@@ -540,7 +540,7 @@ test('opens and converts time zones on the first offline visit', async ({
   await expect(
     page
       .locator('[data-tool-id="time-zone-converter"]')
-      .getByText('Available offline', { exact: true }),
+      .getByLabel('Available offline', { exact: true }),
   ).toBeVisible()
   await context.setOffline(true)
   await page.goto('/tools/#/time-zone-converter')
@@ -573,7 +573,7 @@ test('opens the image editor for the first time offline and converts and downloa
   await expect(
     page
       .locator('[data-tool-id="image-editor-converter"]')
-      .getByText('Available offline', { exact: true }),
+      .getByLabel('Available offline', { exact: true }),
   ).toBeVisible()
   // The service worker precached this chunk, but the page has never imported it.
   expect(onlineToolRequests).toEqual([])

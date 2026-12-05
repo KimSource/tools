@@ -293,6 +293,8 @@ export const ko = {
     '입력 형식이나 정밀도가 올바르지 않습니다. 위 예시를 확인하세요.',
   'color.errorRange': '색상 값이 지원 범위를 벗어났습니다.',
   'tag.date': '날짜',
+  'tools.offlineMissing': '오프라인 준비되지 않음',
+  'tools.offlineUnknown': '오프라인 상태를 확인할 수 없음',
   'tools.offlineReady': '오프라인 사용 가능',
   'tools.onlineOnly': '온라인 연결 필요',
   'actions.open': '열기',

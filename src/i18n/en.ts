@@ -291,6 +291,8 @@ export const en = {
     'Invalid format or precision. Check the examples above.',
   'color.errorRange': 'A color value is outside the supported range.',
   'tag.date': 'Date',
+  'tools.offlineMissing': 'Not ready offline',
+  'tools.offlineUnknown': 'Offline status unavailable',
   'tools.offlineReady': 'Available offline',
   'tools.onlineOnly': 'Online required',
   'actions.open': 'Open',
