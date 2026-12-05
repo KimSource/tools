@@ -120,6 +120,41 @@ test('shows header icons and changes settings while offline', async ({
   await expect(koreanItem.locator('wa-icon svg path')).toBeVisible()
 })
 
+test('keeps offline badges when other scripts and styles are injected', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/tools/')
+  const cards = page.locator('.tool-card')
+  await expect(
+    cards.first().getByText('Available offline', { exact: true }),
+  ).toBeVisible()
+  const toolCount = await cards.count()
+
+  await page.addInitScript(() => {
+    const observer = new MutationObserver(() => {
+      if (!document.head) return
+      observer.disconnect()
+
+      const script = document.createElement('script')
+      script.src = 'data:text/javascript,void%200'
+      const stylesheet = document.createElement('link')
+      stylesheet.rel = 'stylesheet'
+      stylesheet.href = '/tools/injected.css'
+      document.head.append(script, stylesheet)
+    })
+    observer.observe(document, { childList: true, subtree: true })
+  })
+  await context.setOffline(true)
+  await page.reload()
+  await page.goto('/tools/#/json-formatter')
+  await expect(page.getByLabel('Input JSON')).toBeVisible()
+  await page.goto('/tools/#/')
+  await expect(
+    cards.getByText('Available offline', { exact: true }),
+  ).toHaveCount(toolCount)
+})
+
 test('does not use an old tool cache when the current tool asset is missing', async ({
   page,
 }) => {

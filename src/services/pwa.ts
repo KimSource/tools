@@ -27,6 +27,10 @@ export async function areAssetsCached(
   patterns: readonly string[],
 ): Promise<boolean> {
   if (!('caches' in window)) return false
+  const appBase = new URL(import.meta.env.BASE_URL, window.location.origin)
+  const builtAssets = new URL('assets/', appBase).href
+  const favicon = new URL('favicon.svg', appBase).href
+  const manifest = new URL('manifest.webmanifest', appBase).href
   const cacheNames = await caches.keys()
   const currentAssetUrls = [
     ...Array.from(
@@ -37,7 +41,9 @@ export async function areAssetsCached(
         'link[rel="stylesheet"], link[rel="modulepreload"], link[rel="icon"], link[rel="manifest"]',
       ),
     ).map((link) => link.href),
-  ]
+  ].filter(
+    (url) => url.startsWith(builtAssets) || url === favicon || url === manifest,
+  )
   if (currentAssetUrls.length === 0 || patterns.length === 0) return false
   for (const cacheName of cacheNames) {
     const cache = await caches.open(cacheName)
