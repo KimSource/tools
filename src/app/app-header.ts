@@ -6,6 +6,7 @@ import { html } from 'lit'
 import { customElement, property } from 'lit/decorators.js'
 import { t, type LocalePreference } from '../i18n/i18n'
 import { type Theme } from '../theme/theme'
+import { type OfflinePreparation } from '../services/pwa'
 
 const iconDirectory = `${import.meta.env.BASE_URL}font-awesome/`
 const headerIcons = {
@@ -18,6 +19,7 @@ const headerIcons = {
 @customElement('app-header')
 export class AppHeader extends LitElement {
   @property({ type: Boolean }) updateAvailable = false
+  @property() offlinePreparation: OfflinePreparation = 'unknown'
   @property() localePreference: LocalePreference = 'system'
   @property() themePreference: Theme = 'system'
   @property() resolvedTheme: 'light' | 'dark' = 'light'
@@ -56,6 +58,17 @@ export class AppHeader extends LitElement {
     return html`<header class="header">
       <a class="brand" href="/tools/">${t('app.name')}</a>
       <div class="actions">
+        <div class="preparation ${this.offlinePreparation}" aria-live="polite">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle class="ring" cx="12" cy="12" r="9" />
+            <path
+              d=${this.offlinePreparation === 'ready' ? 'm8 12 2.6 2.6L16.5 9' : this.offlinePreparation === 'preparing' ? 'M12 7v9m-3-3 3 3 3-3' : this.offlinePreparation === 'failed' ? 'M12 7v6m0 4h.01' : 'M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.2-1.5 2.5M12 17h.01'}
+            />
+          </svg>
+          <span
+            >${t(this.offlinePreparation === 'ready' ? 'pwa.offlineReady' : this.offlinePreparation === 'preparing' ? 'pwa.offlinePreparing' : this.offlinePreparation === 'failed' ? 'pwa.offlineFailed' : 'pwa.offlineUnknown')}</span
+          >
+        </div>
         ${this.updateAvailable ? html`<wa-button variant="brand" size="s" title=${t('pwa.updateAvailable')} @click=${() => this.requestUpdateAction()}>${t('pwa.update')}</wa-button>` : ''}
         <wa-dropdown @wa-select=${this.requestLocaleChange}>
           <wa-button
@@ -125,6 +138,47 @@ export class AppHeader extends LitElement {
       align-items: center;
       gap: var(--app-space-2);
     }
+    .preparation {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: light-dark(#8a5b00, #ffd477);
+      font-size: 0.875rem;
+    }
+    .preparation.ready {
+      color: light-dark(#187342, #75dba2);
+    }
+    .preparation.preparing {
+      color: light-dark(#2563eb, #83afff);
+    }
+    .preparation.failed {
+      color: light-dark(#b42332, #ffb4bd);
+    }
+    .preparation svg {
+      width: 22px;
+      height: 22px;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .preparation.preparing .ring {
+      stroke-dasharray: 35 22;
+      transform-origin: center;
+      animation: spin 1.2s linear infinite;
+    }
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .preparation.preparing .ring {
+        animation: none;
+      }
+    }
     .actions wa-button {
       color: var(--app-text);
     }
@@ -135,7 +189,12 @@ export class AppHeader extends LitElement {
       fill: currentColor;
     }
     @media (max-width: 600px) {
+      .preparation span {
+        font-size: 0.75rem;
+      }
       .header {
+        flex-wrap: wrap;
+        gap: 8px;
         padding: 8px var(--app-space-4);
       }
     }

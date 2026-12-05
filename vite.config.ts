@@ -1,4 +1,5 @@
 import process from 'node:process'
+import { createHash } from 'node:crypto'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
@@ -18,6 +19,33 @@ export default defineConfig({
             injectTo: 'head',
           },
         ]
+      },
+    },
+    {
+      name: 'offline-document-version',
+      apply: 'build',
+      transformIndexHtml: {
+        order: 'post',
+        handler(html, context) {
+          const files = Object.fromEntries(
+            Object.entries(context.bundle ?? {})
+              .filter(([file]) => file.startsWith('assets/'))
+              .map(([file, output]) => [
+                file,
+                output.type === 'chunk' ? output.imports : [],
+              ]),
+          )
+          const metadata = encodeURIComponent(JSON.stringify(files))
+          html = html.replace(
+            '</head>',
+            `<meta name="offline-build-assets" content="${metadata}"></head>`,
+          )
+          const version = createHash('sha256').update(html).digest('hex')
+          return html.replace(
+            '</head>',
+            `<meta name="offline-document-version" content="${version}"></head>`,
+          )
+        },
       },
     },
     VitePWA({
