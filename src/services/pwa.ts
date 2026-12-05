@@ -104,7 +104,43 @@ export async function getCachedToolIds(
   const documentVersion = document.querySelector<HTMLMetaElement>(
     'meta[name="offline-document-version"]',
   )?.content
-  if (!documentVersion) return ready
+  const assetMetadata = document.querySelector<HTMLMetaElement>(
+    'meta[name="offline-build-assets"]',
+  )?.content
+  if (!documentVersion || !assetMetadata) return ready
+  let buildAssets: Map<string, string[]>
+  try {
+    const parsed: unknown = JSON.parse(decodeURIComponent(assetMetadata))
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed))
+      return ready
+    const entries = Object.entries(parsed)
+    if (
+      !entries.every(
+        ([, deps]) =>
+          Array.isArray(deps) && deps.every((dep) => typeof dep === 'string'),
+      )
+    )
+      return ready
+    buildAssets = new Map(
+      entries.map(([file, deps]) => [
+        new URL(file, appBase).href,
+        (deps as string[]).map((dep) => new URL(dep, appBase).href),
+      ]),
+    )
+  } catch {
+    return ready
+  }
+  const requiredAssets = (roots: string[]): Set<string> | undefined => {
+    const result = new Set<string>()
+    const visit = (url: string): boolean => {
+      if (result.has(url)) return true
+      const dependencies = buildAssets.get(url)
+      if (!dependencies) return false
+      result.add(url)
+      return dependencies.every(visit)
+    }
+    return roots.every(visit) ? result : undefined
+  }
   const cacheNames = await caches.keys()
   const currentAssetUrls = [
     ...Array.from(
@@ -157,9 +193,19 @@ export async function getCachedToolIds(
     for (const tool of tools) {
       if (
         tool.offlineAssetPatterns.length > 0 &&
-        tool.offlineAssetPatterns.every((pattern) =>
-          urls.some((url) => url.includes(pattern)),
-        )
+        tool.offlineAssetPatterns.every((pattern) => {
+          if (pattern.startsWith('/'))
+            return urls.includes(new URL(pattern.slice(1), appBase).href)
+          const roots = [...buildAssets.keys()].filter((url) =>
+            url.includes(pattern),
+          )
+          const expected = requiredAssets(roots)
+          return (
+            roots.length > 0 &&
+            expected !== undefined &&
+            [...expected].every((url) => urls.includes(url))
+          )
+        })
       )
         ready.add(tool.id)
     }

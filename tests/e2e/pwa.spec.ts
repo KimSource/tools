@@ -158,7 +158,7 @@ test('keeps offline badges when other scripts and styles are injected', async ({
   ).toHaveCount(toolCount)
 })
 
-test('does not use an old tool cache when the current tool asset is missing', async ({
+test('does not use a different version of a tool asset in the same cache', async ({
   page,
 }) => {
   await page.goto('/tools/')
@@ -172,11 +172,13 @@ test('does not use an old tool cache when the current tool asset is missing', as
       for (const request of await cache.keys()) {
         if (new URL(request.url).pathname.includes('/assets/json-formatter-')) {
           await cache.delete(request)
+          await cache.put(
+            '/tools/assets/json-formatter-old.js',
+            new Response('old'),
+          )
         }
       }
     }
-    const stale = await caches.open('old-tool-cache')
-    await stale.put('/tools/assets/json-formatter-old.js', new Response('old'))
   })
   await page.reload()
   // Wait for the asynchronous readiness check instead of asserting before it runs.
@@ -706,4 +708,36 @@ test('checks the shared navigation document once per cache during a refresh', as
       .locator('[data-tool-id="json-formatter"]')
       .getByLabel('Available offline'),
   ).toBeVisible()
+})
+
+test('does not accept another version of a shared tool dependency', async ({
+  page,
+}) => {
+  await page.goto('/tools/')
+  const card = page.locator('[data-tool-id="json-formatter"]')
+  await expect(card.getByLabel('Available offline')).toBeVisible()
+  await page.evaluate(async () => {
+    for (const name of await caches.keys()) {
+      const cache = await caches.open(name)
+      for (const request of await cache.keys()) {
+        if (new URL(request.url).pathname.includes('/assets/unsafe-html-')) {
+          await cache.delete(request)
+          await cache.put(
+            '/tools/assets/unsafe-html-old.js',
+            new Response('old'),
+          )
+        }
+      }
+    }
+    const shell = document.querySelector('app-shell') as HTMLElement & {
+      refreshOfflineStatus(): Promise<void>
+      updateComplete: Promise<boolean>
+    }
+    await shell.refreshOfflineStatus()
+    await shell.updateComplete
+  })
+  await expect(card.getByLabel('Available offline')).toHaveCount(0)
+  await expect(page.locator('app-header .preparation')).toHaveText(
+    'Offline status unavailable',
+  )
 })
