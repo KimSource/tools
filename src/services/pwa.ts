@@ -91,10 +91,11 @@ export function subscribeToPwa(listener: () => void): () => void {
   return () => listeners.delete(listener)
 }
 
-export async function areAssetsCached(
-  patterns: readonly string[],
-): Promise<boolean> {
-  if (!('caches' in window)) return false
+export async function getCachedToolIds(
+  tools: readonly { id: string; offlineAssetPatterns: readonly string[] }[],
+): Promise<Set<string>> {
+  const ready = new Set<string>()
+  if (!('caches' in window)) return ready
   const appBase = new URL(import.meta.env.BASE_URL, window.location.origin)
   const builtAssets = new URL('assets/', appBase).href
   const navigationDocument = new URL('index.html', appBase).href
@@ -103,7 +104,7 @@ export async function areAssetsCached(
   const documentVersion = document.querySelector<HTMLMetaElement>(
     'meta[name="offline-document-version"]',
   )?.content
-  if (!documentVersion) return false
+  if (!documentVersion) return ready
   const cacheNames = await caches.keys()
   const currentAssetUrls = [
     ...Array.from(
@@ -117,7 +118,7 @@ export async function areAssetsCached(
   ].filter(
     (url) => url.startsWith(builtAssets) || url === favicon || url === manifest,
   )
-  if (currentAssetUrls.length === 0 || patterns.length === 0) return false
+  if (currentAssetUrls.length === 0) return ready
   for (const cacheName of cacheNames) {
     const cache = await caches.open(cacheName)
     const requests = await cache.keys()
@@ -152,11 +153,16 @@ export async function areAssetsCached(
     ).some(Boolean)
     const hasCurrentShell =
       hasCurrentDocument && currentAssetUrls.every((url) => urls.includes(url))
-    if (
-      hasCurrentShell &&
-      patterns.every((pattern) => urls.some((url) => url.includes(pattern)))
-    )
-      return true
+    if (!hasCurrentShell) continue
+    for (const tool of tools) {
+      if (
+        tool.offlineAssetPatterns.length > 0 &&
+        tool.offlineAssetPatterns.every((pattern) =>
+          urls.some((url) => url.includes(pattern)),
+        )
+      )
+        ready.add(tool.id)
+    }
   }
-  return false
+  return ready
 }

@@ -30,7 +30,7 @@ import {
 } from '../theme/theme'
 import {
   applyUpdate,
-  areAssetsCached,
+  getCachedToolIds,
   isUpdateAvailable,
   getOfflinePreparation,
   subscribeToOfflinePreparation,
@@ -80,20 +80,7 @@ export class AppShell extends LitElement {
         this.offlineUnknown = true
       } else {
         await navigator.serviceWorker.ready
-        {
-          const ready = await Promise.all(
-            toolRegistry.map(
-              async (tool) =>
-                [
-                  tool.id,
-                  await areAssetsCached(tool.offlineAssetPatterns),
-                ] as const,
-            ),
-          )
-          this.offlineReady = new Set(
-            ready.filter(([, isReady]) => isReady).map(([id]) => id),
-          )
-        }
+        this.offlineReady = await getCachedToolIds(toolRegistry)
       }
     } catch {
       this.offlineUnknown = true

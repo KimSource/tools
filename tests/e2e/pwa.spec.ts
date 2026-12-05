@@ -663,3 +663,47 @@ test('opens and closes a card status explanation with the keyboard', async ({
   await expect(card.locator('.offline-tooltip')).toBeHidden()
   await expect(icon).toBeFocused()
 })
+
+test('checks the shared navigation document once per cache during a refresh', async ({
+  page,
+}) => {
+  await page.goto('/tools/')
+  await expect(page.locator('app-header .preparation')).toHaveText(
+    'Offline ready',
+  )
+  const result = await page.evaluate(async () => {
+    let documents = 0
+    for (const name of await caches.keys()) {
+      const cache = await caches.open(name)
+      documents += (await cache.keys()).filter(
+        (request) => new URL(request.url).pathname === '/tools/index.html',
+      ).length
+    }
+    const original = Cache.prototype.match
+    let reads = 0
+    Cache.prototype.match = function (...args: Parameters<Cache['match']>) {
+      const input = args[0]
+      const url = typeof input === 'string' ? input : input.url
+      if (new URL(url, location.href).pathname === '/tools/index.html') reads++
+      return original.apply(this, args)
+    }
+    try {
+      const shell = document.querySelector('app-shell') as HTMLElement & {
+        refreshOfflineStatus(): Promise<void>
+        updateComplete: Promise<boolean>
+      }
+      await shell.refreshOfflineStatus()
+      await shell.updateComplete
+      return { reads, documents }
+    } finally {
+      Cache.prototype.match = original
+    }
+  })
+  expect(result.documents).toBeGreaterThan(0)
+  expect(result.reads).toBe(result.documents)
+  await expect(
+    page
+      .locator('[data-tool-id="json-formatter"]')
+      .getByLabel('Available offline'),
+  ).toBeVisible()
+})
