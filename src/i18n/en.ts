@@ -296,6 +296,7 @@ export const en = {
   'color.errorRange': 'A color value is outside the supported range.',
   'tag.date': 'Date',
   'tools.offlineMissing': 'Not ready offline',
+  'tools.offlinePreparing': 'Preparing app files for offline use',
   'tools.offlineUnknown': 'Offline status unavailable',
   'tools.offlineReady': 'Available offline',
   'tools.onlineOnly': 'Online required',

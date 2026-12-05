@@ -298,6 +298,7 @@ export const ko = {
   'color.errorRange': '색상 값이 지원 범위를 벗어났습니다.',
   'tag.date': '날짜',
   'tools.offlineMissing': '오프라인 준비되지 않음',
+  'tools.offlinePreparing': '앱의 오프라인 파일 준비 중',
   'tools.offlineUnknown': '오프라인 상태를 확인할 수 없음',
   'tools.offlineReady': '오프라인 사용 가능',
   'tools.onlineOnly': '온라인 연결 필요',

@@ -13,6 +13,7 @@ import {
   type CategoryId,
 } from './tool-registry'
 import { filterTools } from './tool-search'
+import { toolOfflineStatus } from './offline-status'
 import {
   getLocalePreference,
   setLocale,
@@ -226,18 +227,20 @@ export class AppShell extends LitElement {
     ${unsafeStatic(`<${tool.elementTag}></${tool.elementTag}>`)}`
   }
   private renderOfflineStatus(id: string) {
-    const state =
-      !this.offlineChecked || this.offlineUnknown
-        ? 'unknown'
-        : this.offlineReady.has(id)
-          ? 'ready'
-          : 'missing'
+    const state = toolOfflineStatus(
+      this.offlineChecked,
+      this.offlineUnknown,
+      this.offlineReady.has(id),
+      getOfflinePreparation(),
+    )
     const label = t(
       state === 'ready'
         ? 'tools.offlineReady'
-        : state === 'missing'
-          ? 'tools.offlineMissing'
-          : 'tools.offlineUnknown',
+        : state === 'preparing'
+          ? 'tools.offlinePreparing'
+          : state === 'missing'
+            ? 'tools.offlineMissing'
+            : 'tools.offlineUnknown',
     )
     return html`<div class="offline-status ${state}">
       <details>
@@ -247,7 +250,7 @@ export class AppShell extends LitElement {
             ${
               state === 'ready'
                 ? svg`<path d="m8 12 2.6 2.6L16.5 9" />`
-                : state === 'missing'
+                : state === 'missing' || state === 'preparing'
                   ? svg`<path d="M12 7v9m-3-3 3 3 3-3" />`
                   : svg`<path
                     d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.2-1.5 2.5M12 17h.01"
@@ -449,6 +452,7 @@ export class AppShell extends LitElement {
     .offline-status.ready {
       color: light-dark(#187342, #75dba2);
     }
+    .offline-status.preparing,
     .offline-status.missing {
       color: light-dark(#2563eb, #83afff);
     }
@@ -476,6 +480,21 @@ export class AppShell extends LitElement {
       stroke-width: 1.8;
       stroke-linecap: round;
       stroke-linejoin: round;
+    }
+    .offline-status.preparing circle {
+      stroke-dasharray: 35 22;
+      transform-origin: center;
+      animation: offline-spin 1.2s linear infinite;
+    }
+    @keyframes offline-spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .offline-status.preparing circle {
+        animation: none;
+      }
     }
     .offline-status.missing circle {
       stroke-dasharray: 1 3;
