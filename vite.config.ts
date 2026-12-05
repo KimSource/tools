@@ -1,4 +1,5 @@
 import process from 'node:process'
+import { createHash } from 'node:crypto'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
@@ -18,6 +19,20 @@ export default defineConfig({
             injectTo: 'head',
           },
         ]
+      },
+    },
+    {
+      name: 'offline-document-version',
+      apply: 'build',
+      transformIndexHtml: {
+        order: 'post',
+        handler(html) {
+          const version = createHash('sha256').update(html).digest('hex')
+          return html.replace(
+            '</head>',
+            `<meta name="offline-document-version" content="${version}"></head>`,
+          )
+        },
       },
     },
     VitePWA({

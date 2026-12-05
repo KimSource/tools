@@ -243,7 +243,14 @@ export class AppShell extends LitElement {
             : 'tools.offlineUnknown',
     )
     return html`<div class="offline-status ${state}">
-      <details>
+      <details
+        @keydown=${(event: KeyboardEvent) => {
+          if (event.key === 'Escape') {
+            ;(event.currentTarget as HTMLDetailsElement).open = false
+            event.stopPropagation()
+          }
+        }}
+      >
         <summary aria-label=${label} title=${label}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="9" />
@@ -516,9 +523,7 @@ export class AppShell extends LitElement {
     .offline-status .offline-tooltip {
       display: none;
     }
-    .offline-status:has(details[open]) .offline-tooltip,
-    .offline-status:hover .offline-tooltip,
-    .offline-status:focus-within .offline-tooltip {
+    .offline-status:has(details[open]) .offline-tooltip {
       display: block;
     }
     .tool-icon {

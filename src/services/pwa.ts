@@ -97,8 +97,13 @@ export async function areAssetsCached(
   if (!('caches' in window)) return false
   const appBase = new URL(import.meta.env.BASE_URL, window.location.origin)
   const builtAssets = new URL('assets/', appBase).href
+  const navigationDocument = new URL('index.html', appBase).href
   const favicon = new URL('favicon.svg', appBase).href
   const manifest = new URL('manifest.webmanifest', appBase).href
+  const documentVersion = document.querySelector<HTMLMetaElement>(
+    'meta[name="offline-document-version"]',
+  )?.content
+  if (!documentVersion) return false
   const cacheNames = await caches.keys()
   const currentAssetUrls = [
     ...Array.from(
@@ -115,14 +120,38 @@ export async function areAssetsCached(
   if (currentAssetUrls.length === 0 || patterns.length === 0) return false
   for (const cacheName of cacheNames) {
     const cache = await caches.open(cacheName)
-    const urls = (await cache.keys()).map((request) => {
+    const requests = await cache.keys()
+    const urls = requests.map((request) => {
       const url = new URL(request.url)
       // Workbox revisions unversioned assets with this cache-key parameter.
       // Keep hashed filenames and all other query parameters intact.
       url.searchParams.delete('__WB_REVISION__')
       return url.href
     })
-    const hasCurrentShell = currentAssetUrls.every((url) => urls.includes(url))
+    const documentRequests = requests.filter((request) => {
+      const url = new URL(request.url)
+      url.searchParams.delete('__WB_REVISION__')
+      return url.href === navigationDocument
+    })
+    const hasCurrentDocument = (
+      await Promise.all(
+        documentRequests.map(async (request) => {
+          const response = await cache.match(request)
+          if (!response) return false
+          const cachedDocument = new DOMParser().parseFromString(
+            await response.text(),
+            'text/html',
+          )
+          return (
+            cachedDocument.querySelector<HTMLMetaElement>(
+              'meta[name="offline-document-version"]',
+            )?.content === documentVersion
+          )
+        }),
+      )
+    ).some(Boolean)
+    const hasCurrentShell =
+      hasCurrentDocument && currentAssetUrls.every((url) => urls.includes(url))
     if (
       hasCurrentShell &&
       patterns.every((pattern) => urls.some((url) => url.includes(pattern)))

@@ -605,3 +605,61 @@ test('opens the image editor for the first time offline and converts and downloa
     ])
   expect(dimensions).toEqual([30, 20])
 })
+
+test('does not claim offline readiness with only an old navigation document', async ({
+  page,
+}) => {
+  await page.goto('/tools/')
+  const header = page.locator('app-header').locator('.preparation')
+  await expect(header).toHaveText('Offline ready')
+  await page.evaluate(async () => {
+    for (const name of await caches.keys()) {
+      const cache = await caches.open(name)
+      for (const request of await cache.keys()) {
+        if (new URL(request.url).pathname === '/tools/index.html') {
+          const cached = await cache.match(request)
+          if (!cached) throw new Error('Missing navigation document')
+          const html = await cached.text()
+          const stale = html.replace(
+            /(name="offline-document-version" content=")[^"]+/,
+            '$1old-version',
+          )
+          if (stale === html) throw new Error('Missing document version')
+          await cache.delete(request)
+          await cache.put(
+            '/tools/index.html?__WB_REVISION__=old',
+            new Response(stale, { headers: { 'content-type': 'text/html' } }),
+          )
+        }
+      }
+    }
+    const shell = document.querySelector('app-shell') as HTMLElement & {
+      refreshOfflineStatus(): Promise<void>
+      updateComplete: Promise<boolean>
+    }
+    await shell.refreshOfflineStatus()
+    await shell.updateComplete
+  })
+  await expect(header).toHaveText('Offline status unavailable')
+  await expect(
+    page
+      .locator('[data-tool-id="json-formatter"]')
+      .getByLabel('Available offline'),
+  ).toHaveCount(0)
+})
+
+test('opens and closes a card status explanation with the keyboard', async ({
+  page,
+}) => {
+  await page.goto('/tools/')
+  const card = page.locator('[data-tool-id="json-formatter"]')
+  const icon = card.getByLabel('Available offline')
+  await expect(icon).toBeVisible()
+  await icon.focus()
+  await expect(card.locator('.offline-tooltip')).toBeHidden()
+  await page.keyboard.press('Enter')
+  await expect(card.locator('.offline-tooltip')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(card.locator('.offline-tooltip')).toBeHidden()
+  await expect(icon).toBeFocused()
+})
