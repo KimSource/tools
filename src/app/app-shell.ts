@@ -31,6 +31,8 @@ import {
   applyUpdate,
   areAssetsCached,
   isUpdateAvailable,
+  getOfflinePreparation,
+  subscribeToOfflinePreparation,
   subscribeToPwa,
 } from '../services/pwa'
 
@@ -45,6 +47,7 @@ export class AppShell extends LitElement {
   private unsubscribeLocale?: () => void
   private unsubscribeTheme?: () => void
   private unsubscribePwa?: () => void
+  private unsubscribePreparation?: () => void
   private updateAvailable = isUpdateAvailable()
   private confirmUpdateOpen = false
   private offlineReady = new Set<string>()
@@ -63,7 +66,11 @@ export class AppShell extends LitElement {
       this.updateAvailable = true
       this.requestUpdate()
     })
-    void this.refreshOfflineStatus()
+    this.unsubscribePreparation = subscribeToOfflinePreparation(() => {
+      this.requestUpdate()
+      if (getOfflinePreparation() === 'ready') void this.refreshOfflineStatus()
+    })
+    if (getOfflinePreparation() === 'ready') void this.refreshOfflineStatus()
   }
   private async refreshOfflineStatus() {
     this.offlineUnknown = false
@@ -98,6 +105,7 @@ export class AppShell extends LitElement {
     this.unsubscribeLocale?.()
     this.unsubscribeTheme?.()
     this.unsubscribePwa?.()
+    this.unsubscribePreparation?.()
     super.disconnectedCallback()
   }
   private async loadTool(route: Route) {
@@ -274,6 +282,7 @@ export class AppShell extends LitElement {
   render() {
     return html`<app-header
         .updateAvailable=${this.updateAvailable}
+        .offlinePreparation=${getOfflinePreparation() === 'ready' ? (!this.offlineChecked || this.offlineUnknown ? 'unknown' : this.offlineReady.size === toolRegistry.length ? 'ready' : 'unknown') : getOfflinePreparation()}
         .localePreference=${getLocalePreference()}
         .themePreference=${getTheme()}
         .resolvedTheme=${getResolvedTheme()}

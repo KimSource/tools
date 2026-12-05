@@ -23,6 +23,9 @@ test('loads the manifest and works offline after the service worker is ready', a
     if (!registration.active) throw new Error('Service Worker is not active')
   })
   await page.reload()
+  await expect(page.locator('app-header').locator('.preparation')).toHaveText(
+    'Offline ready',
+  )
   const jsonToolCard = page.locator('[data-tool-id="json-formatter"]')
   await expect(
     jsonToolCard.getByLabel('Available offline', { exact: true }),

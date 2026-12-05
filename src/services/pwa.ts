@@ -1,11 +1,79 @@
 import { registerSW } from 'virtual:pwa-register'
 
 let update: ((reloadPage?: boolean) => Promise<void>) | undefined
+export type OfflinePreparation = 'unknown' | 'preparing' | 'ready' | 'failed'
+let preparation: OfflinePreparation = 'unknown'
 let available = false
+const preparationListeners = new Set<() => void>()
+
+function setPreparation(next: OfflinePreparation): void {
+  if (preparation === next) return
+  preparation = next
+  preparationListeners.forEach((listener) => listener())
+}
+export function getOfflinePreparation(): OfflinePreparation {
+  return preparation
+}
+export function subscribeToOfflinePreparation(
+  listener: () => void,
+): () => void {
+  preparationListeners.add(listener)
+  return () => preparationListeners.delete(listener)
+}
+
+function observeRegistration(registration: ServiceWorkerRegistration): void {
+  const observe = () => {
+    if (registration.active) {
+      setPreparation('ready')
+      return
+    }
+    const worker = registration.installing || registration.waiting
+    if (!worker) {
+      setPreparation('unknown')
+      return
+    }
+    setPreparation('preparing')
+    worker.addEventListener('statechange', () => {
+      if (registration.active || worker.state === 'activated')
+        setPreparation('ready')
+      else if (worker.state === 'redundant') {
+        window.setTimeout(() => {
+          if (registration.active) setPreparation('ready')
+          else if (
+            registration.installing &&
+            registration.installing !== worker
+          )
+            observe()
+          else if (registration.waiting) observe()
+          else setPreparation('failed')
+        }, 0)
+      }
+    })
+  }
+  registration.addEventListener('updatefound', observe)
+  observe()
+}
 const listeners = new Set<() => void>()
 
 export function initializePwa(): void {
+  if (!('serviceWorker' in navigator) || !('caches' in window)) return
   update = registerSW({
+    immediate: true,
+    onRegisteredSW: (_url, registration) => {
+      if (registration) observeRegistration(registration)
+    },
+    onRegisterError: () => {
+      void navigator.serviceWorker
+        .getRegistration()
+        .then((registration) => {
+          if (registration?.active) observeRegistration(registration)
+          else setPreparation('failed')
+        })
+        .catch(() => setPreparation('unknown'))
+    },
+    onOfflineReady: () => {
+      void navigator.serviceWorker.ready.then(() => setPreparation('ready'))
+    },
     onNeedRefresh: () => {
       available = true
       listeners.forEach((listener) => listener())
