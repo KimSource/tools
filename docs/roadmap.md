@@ -33,8 +33,9 @@
 
 ## QR Code 후속 검토
 
+- 받는 사람·제목·본문을 `mailto:` QR로 만드는 [이메일 입력 양식](../README.md#qr-code) 구현 완료
 - HTTPS·카메라 권한 및 장치 선택·시작·종료 처리가 필요한 카메라 스캔
-- Wi-Fi 연결 정보·연락처·이메일 생성을 위한 입력 양식
+- Wi-Fi 연결 정보·연락처 생성을 위한 입력 양식
 
 ## Image Editor / Converter 후속 검토
 
