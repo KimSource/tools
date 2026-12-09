@@ -156,7 +156,7 @@ export const ko = {
   'qr.body': '본문 (선택)',
   'qr.recipientRequired': '받는 사람 이메일 주소를 입력하세요.',
   'qr.recipientInvalid':
-    'name@example.com과 같은 ASCII 이메일 주소 한 개를 입력하세요.',
+    '유효한 이메일 주소 한 개를 입력하세요. @ 앞에는 ASCII 문자만 사용할 수 있습니다.',
   'qr.subjectInvalid': '줄바꿈과 제어 문자 없이 제목을 입력하세요.',
   'qr.bodyInvalid': '본문에서 사용할 수 없는 문자를 지워 주세요.',
   'qr.size': '이미지 크기',

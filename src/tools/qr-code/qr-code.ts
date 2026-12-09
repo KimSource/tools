@@ -190,7 +190,8 @@ export class QrCodeTool extends LitElement {
       <label for="recipient">${t('qr.recipient')}</label>
       <input
         id="recipient"
-        type="email"
+        type="text"
+        inputmode="email"
         required
         autocomplete="off"
         autocapitalize="off"
@@ -455,7 +456,6 @@ export class QrCodeTool extends LitElement {
         );
       }
       select,
-      input[type='email'],
       input[type='text'],
       input[type='file'] {
         box-sizing: border-box;
@@ -464,7 +464,6 @@ export class QrCodeTool extends LitElement {
         font: inherit;
       }
       select,
-      input[type='email'],
       input[type='text'] {
         min-height: 44px;
         padding: 8px;
@@ -472,7 +471,6 @@ export class QrCodeTool extends LitElement {
         border-radius: 14px;
         background: var(--tool-field);
       }
-      input[type='email'],
       input[type='text'] {
         width: 100%;
         padding-inline: 12px;
@@ -589,7 +587,6 @@ export class QrCodeTool extends LitElement {
       }
       @media (forced-colors: active) {
         select,
-        input[type='email'],
         input[type='text'],
         .drop,
         input::file-selector-button,

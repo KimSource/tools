@@ -1,5 +1,6 @@
 import QRCode from 'qrcode'
 import jsQR from 'jsqr'
+import { toASCII } from 'tr46'
 
 type MailtoResult =
   | { uri: string }
@@ -12,7 +13,6 @@ type MailtoResult =
     }
 
 const addressAtom = /^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+$/
-const domainLabel = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/
 
 function encodeMailtoValue(value: string) {
   return encodeURIComponent(value).replace(
@@ -51,10 +51,18 @@ export function createMailto(
     !domain ||
     extra !== undefined ||
     local.length > 64 ||
-    address.length > 254 ||
-    !local.split('.').every((atom) => addressAtom.test(atom)) ||
-    !domain.split('.').every((label) => domainLabel.test(label))
+    !local.split('.').every((atom) => addressAtom.test(atom))
   )
+    return { error: 'recipientInvalid' }
+
+  const asciiDomain = toASCII(domain, {
+    checkBidi: true,
+    checkHyphens: true,
+    checkJoiners: true,
+    useSTD3ASCIIRules: true,
+    verifyDNSLength: true,
+  })
+  if (!asciiDomain || local.length + 1 + asciiDomain.length > 254)
     return { error: 'recipientInvalid' }
 
   if (hasUnsupportedCharacters(subject)) return { error: 'subjectInvalid' }
@@ -68,7 +76,7 @@ export function createMailto(
   }
 
   const query = fields.length ? `?${fields.join('&')}` : ''
-  return { uri: `mailto:${encodeMailtoValue(local)}@${domain}${query}` }
+  return { uri: `mailto:${encodeMailtoValue(local)}@${asciiDomain}${query}` }
 }
 
 export async function createQr(

@@ -197,6 +197,46 @@ test('keeps both drafts and downloads the encoded email QR as PNG and SVG', asyn
   await expect(recipient).toHaveValue('')
 })
 
+test('generates and reads the same QR for Unicode and Punycode domains', async ({
+  page,
+}) => {
+  await page.goto('/tools/#/qr-code')
+  const generateMode = page.getByRole('button', {
+    name: 'Generate',
+    exact: true,
+  })
+  const email = page.getByRole('radio', { name: 'Email' })
+  const recipient = page.getByLabel('Recipient (required)')
+  const generate = page.getByRole('button', { name: 'Generate QR code' })
+  await email.check()
+  await expect(recipient).toHaveAttribute('inputmode', 'email')
+  for (const input of ['한글@예시.com', 'user@xn--a.com']) {
+    await recipient.fill(input)
+    await generate.click()
+    await expect(recipient).toBeFocused()
+    await expect(recipient).toHaveAccessibleDescription(/valid email address/)
+    await expect(page.getByAltText('QR code preview')).toHaveCount(0)
+  }
+
+  for (const input of ['user@예시.com', 'user@xn--vv4b11d.com']) {
+    await email.check()
+    await recipient.fill(input)
+    await expect(recipient).toHaveValue(input)
+    await generate.click()
+    const download = page.waitForEvent('download')
+    await page.getByRole('button', { name: 'Download PNG' }).click()
+    const buffer = await readFile((await (await download).path())!)
+    await page.getByRole('button', { name: 'Read', exact: true }).click()
+    await page
+      .getByLabel('Choose an image')
+      .setInputFiles({ name: 'qr.png', mimeType: 'image/png', buffer })
+    await expect(page.getByLabel('QR content')).toHaveValue(
+      'mailto:user@xn--vv4b11d.com',
+    )
+    await generateMode.click()
+  }
+})
+
 test('shows localized field errors and keeps the email flow keyboard accessible at 320px', async ({
   page,
 }) => {
@@ -228,7 +268,7 @@ test('shows localized field errors and keeps the email flow keyboard accessible 
   await recipient.fill('invalid')
   await generate.focus()
   await page.keyboard.press('Space')
-  await expect(error).toContainText('Enter one ASCII email address')
+  await expect(error).toContainText('Enter one valid email address')
   await expect(recipient).toBeFocused()
 
   await page.emulateMedia({ colorScheme: 'dark' })

@@ -484,8 +484,8 @@ for (const { type, label, input, payload } of [
   {
     type: 'Email',
     label: 'Recipient (required)',
-    input: 'offline+qr@example.com',
-    payload: 'mailto:offline%2Bqr@example.com',
+    input: 'offline+qr@예시.com',
+    payload: 'mailto:offline%2Bqr@xn--vv4b11d.com',
   },
 ]) {
   test(`generates and reads a QR code from ${type} on the first offline visit`, async ({

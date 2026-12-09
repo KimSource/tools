@@ -3,7 +3,7 @@ import QRCode from 'qrcode'
 import { createMailto, createQr, decodeQr, safeUrl } from './qr-code.core'
 
 describe('email QR content', () => {
-  it('requires one plain ASCII address and omits blank optional fields', () => {
+  it('requires one recipient and omits blank optional fields', () => {
     expect(createMailto(' ', '', '')).toEqual({ error: 'recipientRequired' })
     expect(createMailto('  user@example.com  ', ' ', '\n\t')).toEqual({
       uri: 'mailto:user@example.com',
@@ -13,6 +13,21 @@ describe('email QR content', () => {
     })
     expect(createMailto('user@example.com', '', 'Hi')).toEqual({
       uri: 'mailto:user@example.com?body=Hi',
+    })
+  })
+
+  it.each(['예시.com', 'xn--vv4b11d.com', '예시。COM'])(
+    'normalizes the domain %s to the same ASCII form',
+    (domain) => {
+      expect(createMailto(`User@${domain}`, '', '')).toEqual({
+        uri: 'mailto:User@xn--vv4b11d.com',
+      })
+    },
+  )
+
+  it('keeps numeric domain labels without interpreting them as IP addresses', () => {
+    expect(createMailto('user@0177', '', '')).toEqual({
+      uri: 'mailto:user@0177',
     })
   })
 
@@ -29,8 +44,21 @@ describe('email QR content', () => {
     'user@example.com,other@example.com',
     'Name <user@example.com>',
     '한글@example.com',
-    'user@예시.com',
+    '한글@예시.com',
+    'user@예시-.com',
+    'user@xn----hi5f94f.com',
+    'user@예시..com',
+    'user@예시\u200d.com',
+    'user@ع.１.com',
+    'user@xn--a.com',
+    'user@xn--8i7caa.com',
+    'user@예시.com.invalid/path',
+    'user@예시.com.invalid\\path',
+    'user@예시.com:443',
+    'user@예시%2Ecom',
     'user@example.com?bcc=other@example.com',
+    `user@${'예'.repeat(60)}.com`,
+    `${'u'.repeat(64)}@${'a'.repeat(63)}.${'b'.repeat(63)}.${'c'.repeat(55)}.예시`,
   ])('rejects an unsupported address (%j)', (address) => {
     expect(createMailto(address, '', '')).toEqual({ error: 'recipientInvalid' })
   })

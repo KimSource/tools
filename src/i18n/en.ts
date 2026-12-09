@@ -153,7 +153,7 @@ export const en = {
   'qr.body': 'Body (optional)',
   'qr.recipientRequired': 'Enter a recipient email address.',
   'qr.recipientInvalid':
-    'Enter one ASCII email address, such as name@example.com.',
+    'Enter one valid email address using only ASCII characters before the @ sign.',
   'qr.subjectInvalid':
     'Enter a single-line subject without control characters.',
   'qr.bodyInvalid': 'Remove unsupported characters from the message body.',
