@@ -41,6 +41,7 @@ describe('offline preparation', () => {
       registration as unknown as ServiceWorkerRegistration,
     )
     expect(pwa.getOfflinePreparation()).toBe('preparing')
+    expect(pwa.getUpdateState()).toBe('idle')
     worker.state = 'redundant'
     worker.dispatchEvent(new Event('statechange'))
     await vi.waitFor(() => expect(pwa.getOfflinePreparation()).toBe('failed'))
@@ -64,12 +65,52 @@ describe('offline preparation', () => {
       '',
       registration as unknown as ServiceWorkerRegistration,
     )
-    registration.installing = new Worker()
+    expect(pwa.getUpdateState()).toBe('idle')
+    const worker = new Worker()
+    registration.installing = worker
     registration.dispatchEvent(new Event('updatefound'))
+    expect(pwa.getUpdateState()).toBe('preparing')
     options.onRegisterError()
     await vi.waitFor(() => expect(pwa.getOfflinePreparation()).toBe('ready'))
+
+    registration.installing = null
+    registration.waiting = worker
+    worker.state = 'installed'
+    worker.dispatchEvent(new Event('statechange'))
+    expect(pwa.getUpdateState()).toBe('preparing')
     options.onNeedRefresh()
-    expect(pwa.isUpdateAvailable()).toBe(true)
+    expect(pwa.getUpdateState()).toBe('ready')
+  })
+
+  it('restores the offline state after an update fails and tracks a retry', async () => {
+    const registration = new Registration()
+    registration.active = new Worker()
+    const worker = new Worker()
+    registration.installing = worker
+    vi.stubGlobal('navigator', { serviceWorker: {} })
+
+    const pwa = await import('./pwa')
+    const onChange = vi.fn()
+    pwa.subscribeToUpdateState(onChange)
+    pwa.initializePwa()
+    const options = mock.register.mock.calls[0]![0] as Options
+    options.onRegisteredSW(
+      '',
+      registration as unknown as ServiceWorkerRegistration,
+    )
+    expect(pwa.getUpdateState()).toBe('preparing')
+    expect(pwa.getOfflinePreparation()).toBe('ready')
+
+    registration.installing = null
+    worker.state = 'redundant'
+    worker.dispatchEvent(new Event('statechange'))
+    expect(pwa.getUpdateState()).toBe('idle')
+    expect(pwa.getOfflinePreparation()).toBe('ready')
+
+    registration.installing = new Worker()
+    registration.dispatchEvent(new Event('updatefound'))
+    expect(pwa.getUpdateState()).toBe('preparing')
+    expect(onChange).toHaveBeenCalledTimes(3)
   })
 
   it('reports registration failure when there is no active worker', async () => {

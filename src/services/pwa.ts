@@ -3,7 +3,9 @@ import { registerSW } from 'virtual:pwa-register'
 let update: ((reloadPage?: boolean) => Promise<void>) | undefined
 export type OfflinePreparation = 'unknown' | 'preparing' | 'ready' | 'failed'
 let preparation: OfflinePreparation = 'unknown'
-let available = false
+export type UpdateState = 'idle' | 'preparing' | 'ready'
+let updateState: UpdateState = 'idle'
+const updateListeners = new Set<() => void>()
 const preparationListeners = new Set<() => void>()
 
 function setPreparation(next: OfflinePreparation): void {
@@ -21,10 +23,35 @@ export function subscribeToOfflinePreparation(
   return () => preparationListeners.delete(listener)
 }
 
+function setUpdateState(next: UpdateState): void {
+  if (updateState === next) return
+  updateState = next
+  updateListeners.forEach((listener) => listener())
+}
+
 function observeRegistration(registration: ServiceWorkerRegistration): void {
+  const observedUpdates = new WeakSet<ServiceWorker>()
   const observe = () => {
     if (registration.active) {
       setPreparation('ready')
+      const worker = registration.installing
+      if (worker?.state !== 'installing' || observedUpdates.has(worker)) return
+      observedUpdates.add(worker)
+      if (updateState === 'idle') setUpdateState('preparing')
+      worker.addEventListener('statechange', () => {
+        if (updateState !== 'preparing') return
+        if (worker.state !== 'redundant' && worker.state !== 'activated') return
+        const replacement = registration.installing
+        if (
+          replacement &&
+          replacement !== worker &&
+          replacement.state === 'installing'
+        ) {
+          observe()
+        } else if (registration.waiting?.state !== 'installed') {
+          setUpdateState('idle')
+        }
+      })
       return
     }
     const worker = registration.installing || registration.waiting
@@ -53,7 +80,6 @@ function observeRegistration(registration: ServiceWorkerRegistration): void {
   registration.addEventListener('updatefound', observe)
   observe()
 }
-const listeners = new Set<() => void>()
 
 export function initializePwa(): void {
   if (!('serviceWorker' in navigator) || !('caches' in window)) return
@@ -74,21 +100,18 @@ export function initializePwa(): void {
     onOfflineReady: () => {
       void navigator.serviceWorker.ready.then(() => setPreparation('ready'))
     },
-    onNeedRefresh: () => {
-      available = true
-      listeners.forEach((listener) => listener())
-    },
+    onNeedRefresh: () => setUpdateState('ready'),
   }) as (reloadPage?: boolean) => Promise<void>
 }
-export function isUpdateAvailable(): boolean {
-  return available
+export function getUpdateState(): UpdateState {
+  return updateState
 }
 export async function applyUpdate(): Promise<void> {
   await update?.(true)
 }
-export function subscribeToPwa(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
+export function subscribeToUpdateState(listener: () => void): () => void {
+  updateListeners.add(listener)
+  return () => updateListeners.delete(listener)
 }
 
 export async function getCachedToolIds(
