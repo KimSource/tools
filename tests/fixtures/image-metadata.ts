@@ -72,6 +72,26 @@ export function pngRecord(name: string, payload: Buffer): Buffer {
   return record
 }
 
+function pngIccRecord(profile: Buffer): Buffer {
+  return pngRecord(
+    'iCCP',
+    Buffer.concat([Buffer.from('Test ICC\0\0'), deflateSync(profile)]),
+  )
+}
+
+export function pngColorConflict(bytes: Buffer, srgbFirst: boolean): Buffer {
+  const icc = pngIccRecord(iccFixture())
+  const srgb = pngRecord('sRGB', Buffer.of(1))
+  return Buffer.concat([
+    bytes.subarray(0, 33),
+    ...(srgbFirst ? [srgb, icc] : [icc, srgb]),
+    ...records(bytes, 'png')
+      .slice(1)
+      .filter(({ name }) => name !== 'iCCP' && name !== 'sRGB')
+      .map(({ name, payload }) => pngRecord(name, payload)),
+  ])
+}
+
 export function webpRecord(name: string, payload: Buffer): Buffer {
   const record = Buffer.alloc(8 + payload.length + (payload.length % 2))
   record.write(name)
@@ -140,17 +160,7 @@ export function metadataImage(
       bytes.subarray(0, 33),
       pngRecord('eXIf', exif),
       pngRecord('tEXt', Buffer.from('Comment\0' + privateText)),
-      ...(includeIcc
-        ? [
-            pngRecord(
-              'iCCP',
-              Buffer.concat([
-                Buffer.from('Test ICC\0\0'),
-                deflateSync(profile),
-              ]),
-            ),
-          ]
-        : []),
+      ...(includeIcc ? [pngIccRecord(profile)] : []),
       pngRecord('vpAg', Buffer.from(privateText)),
       ...records(bytes, 'png')
         .slice(1)

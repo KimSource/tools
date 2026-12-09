@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { imageFile } from './image-fixtures'
 import {
   metadataImage,
+  pngColorConflict,
   privateText,
   records,
   webpFixture,
@@ -284,6 +285,119 @@ test('blocks a silent encoder fallback and still allows cleanup without re-encod
   expect(bytes.subarray(8, 12).toString()).toBe('WEBP')
 })
 
+test('removes a JPEG motion photo payload and downloads the unchanged still scan', async ({
+  page,
+}) => {
+  await page.goto(route)
+  const jpeg = await imageFile(page, 'jpeg')
+  const tail = Buffer.concat([
+    Buffer.from('\0\0\0\x18ftypmp42' + privateText),
+    Buffer.of(0xff, 0xd9),
+  ])
+  await picker(page).setInputFiles({
+    ...jpeg,
+    name: 'motion.jpg',
+    buffer: Buffer.concat([jpeg.buffer, tail]),
+  })
+  await expect(
+    page.getByText(
+      'The result contains only the still image. Any video from a motion photo stays in the original file.',
+    ),
+  ).toBeVisible()
+  await clean(page).click()
+  await expect(page.locator('dd').first()).toContainText(
+    'Data after the end of the JPEG image',
+  )
+  const output = await downloadResult(page, 'motion-cleaned.jpg')
+  const scan = Buffer.of(0xff, 0xda)
+  expect(output.subarray(output.indexOf(scan))).toEqual(
+    jpeg.buffer.subarray(jpeg.buffer.indexOf(scan)),
+  )
+  expect(output.includes(tail)).toBe(false)
+})
+
+for (const srgbFirst of [false, true]) {
+  test(`preserves PNG sRGB and pixels when resolving a conflict with ${srgbFirst ? 'sRGB' : 'iCCP'} first`, async ({
+    page,
+  }) => {
+    await page.goto(route)
+    const png = await imageFile(page)
+    const input = pngColorConflict(png.buffer, srgbFirst)
+    await picker(page).setInputFiles({ ...png, buffer: input })
+    const keepIcc = page.getByLabel('Keep ICC color profile')
+    await expect(keepIcc).toBeChecked()
+    await expect(keepIcc).toHaveAccessibleDescription(
+      /conflicting iCCP and sRGB/,
+    )
+    await clean(page).click()
+    const alert = page.getByRole('alert')
+    await expect(alert).toContainText('Clear “Keep ICC color profile”')
+    await expect(preview(page)).toHaveCount(0)
+    await expect(
+      page.getByRole('button', { name: 'Download cleaned file' }),
+    ).toHaveCount(0)
+    await keepIcc.uncheck()
+    await clean(page).click()
+    const output = await downloadResult(page, 'source-cleaned.png')
+    const colorAndImage = (bytes: Buffer) =>
+      records(bytes, 'png').filter(
+        ({ name }) => name === 'sRGB' || name === 'IDAT',
+      )
+    expect(colorAndImage(output)).toEqual(colorAndImage(input))
+    expect(records(output, 'png').some(({ name }) => name === 'iCCP')).toBe(
+      false,
+    )
+    await expect(page.locator('dd').first()).toContainText('ICC color profile')
+  })
+}
+
+test('clears the old result when a replacement fails and keeps the current selection and settings', async ({
+  page,
+}) => {
+  await page.goto(route)
+  const image = await imageFile(page)
+  await picker(page).setInputFiles({ ...image, name: 'original.png' })
+  const direction = page.getByLabel('Remove orientation · no correction')
+  const keepIcc = page.getByLabel('Keep ICC color profile')
+  await direction.check()
+  await keepIcc.uncheck()
+  await clean(page).click()
+  await expect(preview(page)).toBeVisible()
+  const oldPreview = await preview(page).getAttribute('src')
+  await expect(
+    page.getByRole('button', { name: 'Download cleaned file' }),
+  ).toBeVisible()
+
+  await picker(page).setInputFiles({
+    ...image,
+    name: 'damaged.png',
+    buffer: image.buffer.subarray(0, -6),
+  })
+  await expect(page.getByRole('alert')).toContainText(
+    'Could not open the new file. The current selection is “original.png”.',
+  )
+  await expect(page.getByText('original.png', { exact: true })).toBeVisible()
+  await expect(direction).toBeChecked()
+  await expect(keepIcc).not.toBeChecked()
+  await expect(preview(page)).toHaveCount(0)
+  await expect(
+    page.getByRole('button', { name: 'Download cleaned file' }),
+  ).toHaveCount(0)
+  expect(
+    await page.evaluate(async (url) => {
+      try {
+        await fetch(url!)
+        return false
+      } catch {
+        return true
+      }
+    }, oldPreview),
+  ).toBe(true)
+
+  await clean(page).click()
+  await downloadResult(page, 'original-cleaned.png')
+})
+
 test('keeps or removes the PNG ICC profile and reports the actual choice', async ({
   page,
 }) => {
@@ -362,12 +476,17 @@ test('supports drop and keyboard on a dark Korean mobile layout and rejects dama
 
   await picker(page).setInputFiles({
     ...image,
+    name: 'damaged.png',
     buffer: image.buffer.subarray(0, -6),
   })
   await expect(page.getByRole('alert')).toContainText(
-    '이미지를 읽을 수 없습니다',
+    `새 파일을 열 수 없습니다. 현재 선택된 파일은 “${image.name}”입니다.`,
   )
   await expect(page.getByText(image.name, { exact: true })).toBeVisible()
+  await expect(page.getByAltText('결과 이미지 미리보기')).toHaveCount(0)
+  await expect(
+    page.getByRole('button', { name: '정리한 파일 다운로드' }),
+  ).toHaveCount(0)
   await page.setViewportSize({ width: 1280, height: 900 })
   const input = (await page
     .locator('image-metadata-cleaner-tool .input')

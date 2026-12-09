@@ -36,6 +36,7 @@ const metadataKeys: Record<Metadata, TranslationKey> = {
   orientation: 'cleaner.meta.orientation',
   icc: 'cleaner.meta.icc',
   other: 'cleaner.meta.other',
+  trailing: 'cleaner.meta.trailing',
 }
 
 const errors: Readonly<Partial<Record<string, TranslationKey>>> = {
@@ -46,6 +47,7 @@ const errors: Readonly<Partial<Record<string, TranslationKey>>> = {
   animation: 'image.animation',
   orientation: 'cleaner.error.orientation',
   icc: 'cleaner.error.icc',
+  iccConflict: 'cleaner.error.iccConflict',
   advancedImage: 'cleaner.error.advancedImage',
   advancedColor: 'cleaner.error.advancedColor',
   encode: 'cleaner.error.encode',
@@ -78,7 +80,8 @@ export class ImageMetadataCleaner extends LitElement {
   @state() private keepIcc = true
   @state() private busy = false
   @state() private overDrop = false
-  @state() private error: TranslationKey | '' = ''
+  @state() private error: { key: TranslationKey; currentFile?: string } | null =
+    null
   @state() private status: TranslationKey | '' = ''
   private sequence = 0
   private unsubscribe?: () => void
@@ -95,7 +98,8 @@ export class ImageMetadataCleaner extends LitElement {
     this.selection = null
     this.busy = false
     this.overDrop = false
-    this.error = this.status = ''
+    this.error = null
+    this.status = ''
     super.disconnectedCallback()
   }
 
@@ -104,34 +108,32 @@ export class ImageMetadataCleaner extends LitElement {
     this.result = null
   }
 
-  private report(error: unknown) {
-    this.error =
-      (error instanceof Error && errors[error.message]) || 'image.imageInvalid'
+  private report(error: unknown, currentFile?: string) {
+    this.error = {
+      key:
+        (error instanceof Error && errors[error.message]) ||
+        'image.imageInvalid',
+      currentFile,
+    }
   }
 
   private async select(files: FileList | null) {
-    if (this.busy) return
-    this.error = ''
-    let file: File | null
-    try {
-      file = singleFile(files)
-    } catch (error) {
-      this.report(error)
-      return
-    }
-    if (!file) return
+    if (this.busy || !files?.length) return
+    this.clearResult()
+    this.error = null
     this.status = ''
     this.busy = true
     const sequence = ++this.sequence
     try {
+      const file = singleFile(files)
+      if (!file) return
       const source = await loadSource(file)
       if (sequence !== this.sequence) return
-      this.clearResult()
       this.selection = { source, name: file.name, bytes: file.size }
       this.direction = 'keep'
       this.keepIcc = true
     } catch (error) {
-      if (sequence === this.sequence) this.report(error)
+      if (sequence === this.sequence) this.report(error, this.selection?.name)
     } finally {
       if (sequence === this.sequence) this.busy = false
     }
@@ -156,7 +158,7 @@ export class ImageMetadataCleaner extends LitElement {
 
   private changed() {
     this.clearResult()
-    this.error = ''
+    this.error = null
     this.status = 'cleaner.changed'
   }
 
@@ -165,7 +167,7 @@ export class ImageMetadataCleaner extends LitElement {
     const { source, name } = this.selection
     const sequence = ++this.sequence
     this.clearResult()
-    this.error = ''
+    this.error = null
     this.status = 'cleaner.processing'
     this.busy = true
     try {
@@ -272,17 +274,19 @@ export class ImageMetadataCleaner extends LitElement {
         ${t(
           !this.keepIcc
             ? 'cleaner.icc.removeHelp'
-            : this.direction === 'correct' && needsCorrection
-              ? 'cleaner.icc.correctHelp'
-              : 'cleaner.icc.keepHelp',
+            : source.container.iccConflict
+              ? 'cleaner.error.iccConflict'
+              : this.direction === 'correct' && needsCorrection
+                ? 'cleaner.icc.correctHelp'
+                : 'cleaner.icc.keepHelp',
         )}
       </p>
     `
   }
 
   render() {
-    const selection = this.selection
-    const result = this.result
+    const { selection, result, error } = this
+    const currentFile = error?.currentFile
     return html`
       <section class="tool">
         <h1>${t('tools.cleaner.title')}</h1>
@@ -330,11 +334,34 @@ export class ImageMetadataCleaner extends LitElement {
                         )}
                       </p>
                     </div>
+                    ${
+                      selection.source.container.parts.some(
+                        (part) => part.metadata === 'trailing',
+                      )
+                        ? html`<p class="muted">
+                            ${t('cleaner.trailingHelp')}
+                          </p>`
+                        : nothing
+                    }
                     ${this.renderSettings(selection.source)}
                   `
                 : html`<p class="muted">${t('cleaner.inputHelp')}</p>`
             }
-            ${this.error ? html`<p class="error" role="alert">${t(this.error)}</p>` : nothing}
+            ${
+              error
+                ? html`<p class="error" role="alert">
+                    ${
+                      currentFile
+                        ? html`${t('cleaner.error.replacement').replace(
+                              '{filename}',
+                              () => currentFile,
+                            )}<br />`
+                        : nothing
+                    }
+                    ${t(error.key)}
+                  </p>`
+                : nothing
+            }
             <wa-button
               variant="brand"
               class="action"

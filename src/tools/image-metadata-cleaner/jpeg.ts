@@ -12,6 +12,9 @@ import {
 
 const exifHeader = 'Exif\0\0'
 const iccHeader = 'ICC_PROFILE\0'
+const gainMapHeader = 'urn:iso:std:iso:ts:21496:-1\0'
+const gainMapNamespace = 'http://ns.adobe.com/hdr-gain-map/1.0/'
+const xmpDecoder = new TextDecoder()
 const xmpHeaders = [
   'http://ns.adobe.com/xap/1.0/\0',
   'http://ns.adobe.com/xmp/extension/\0',
@@ -79,9 +82,12 @@ export function parseJpeg(bytes: Uint8Array): Container {
     while (bytes[offset] === 0xff) offset++
     const marker = bytes[offset++]
     if (marker === 0xd9) {
-      if (!size || scans === 0 || offset !== bytes.length) invalid()
+      if (!size || scans === 0) invalid()
       if (jfif) parts.splice(1, 0, { bytes: jfif })
       parts.push({ bytes: Uint8Array.of(0xff, marker) })
+      // Only bytes after the EOI reached through the marker and scan parser are optional.
+      if (offset < bytes.length)
+        parts.push({ bytes: bytes.subarray(offset), metadata: 'trailing' })
       if (profiles.size > 0) {
         const ordered = Array.from({ length: profileCount }, (_, i) =>
           profiles.get(i + 1),
@@ -152,6 +158,8 @@ export function parseJpeg(bytes: Uint8Array): Container {
         marker === 0xe1 &&
         xmpHeaders.some((header) => hasPrefix(payload, header))
       ) {
+        if (xmpDecoder.decode(payload).includes(gainMapNamespace))
+          throw new Error('advancedImage')
         metadata = 'xmp'
       } else if (marker === 0xe2 && hasPrefix(payload, iccHeader)) {
         const index = payload[12] ?? 0
@@ -169,7 +177,10 @@ export function parseJpeg(bytes: Uint8Array): Container {
           iccValid = false
         }
         metadata = 'icc'
-      } else if (marker === 0xe2 && hasPrefix(payload, 'MPF\0')) {
+      } else if (
+        marker === 0xe2 &&
+        (hasPrefix(payload, 'MPF\0') || hasPrefix(payload, gainMapHeader))
+      ) {
         throw new Error('advancedImage')
       } else if (marker === 0xed && hasPrefix(payload, 'Photoshop 3.0\0')) {
         metadata = 'iptc'

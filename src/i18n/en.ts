@@ -74,10 +74,17 @@ export const en = {
   'cleaner.meta.text': 'Text metadata',
   'cleaner.meta.icc': 'ICC color profile',
   'cleaner.meta.other': 'Other optional data',
+  'cleaner.meta.trailing': 'Data after the end of the JPEG image',
+  'cleaner.trailingHelp':
+    'The result contains only the still image. Any video from a motion photo stays in the original file.',
+  'cleaner.error.replacement':
+    'Could not open the new file. The current selection is “{filename}”.',
   'cleaner.error.orientation':
     'The EXIF orientation is invalid or ambiguous. Choose removal without correction.',
   'cleaner.error.icc':
     'The ICC profile could not be read. Clear the keep ICC option to remove it.',
+  'cleaner.error.iccConflict':
+    'This PNG contains conflicting iCCP and sRGB chunks. Clear “Keep ICC color profile” to remove iCCP and retain sRGB.',
   'cleaner.error.advancedImage':
     'Multi-picture or gain-map JPEG files are unsupported.',
   'cleaner.error.advancedColor':

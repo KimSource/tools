@@ -5,6 +5,7 @@ import {
   iccFixture,
   jpegSegment,
   metadataImage,
+  pngColorConflict,
   pngRecord,
   privateText,
   records,
@@ -166,7 +167,79 @@ describe('image metadata cleanup', () => {
     expect(Buffer.from(rewrite(source, stripped))).toEqual(bareJpeg)
   })
 
-  it('rejects duplicate orientation, invalid bounds, unknown critical chunks and trailing data', () => {
+  it('removes all bytes after the parsed JPEG EOI and preserves the scans', () => {
+    const fakeEoi = Buffer.of(0xff, 0xd9)
+    const input = Buffer.concat([
+      bareJpeg.subarray(0, 2),
+      jpegSegment(0xe3, fakeEoi),
+      bareJpeg.subarray(2),
+      Buffer.from(privateText),
+      fakeEoi,
+      bareJpeg,
+    ])
+    const source = inspect(input)
+    const output = Buffer.from(rewrite(source, retained))
+    expect(output).toEqual(bareJpeg)
+    expect(metadataChanges(source, inspect(output)).removed).toEqual([
+      'other',
+      'trailing',
+    ])
+  })
+
+  it('rejects a truncated JPEG with EOI-like bytes in an APP segment or stuffed scan data', () => {
+    const apparentEoi = jpegSegment(0xe3, Buffer.of(0xff, 0xd9))
+    const noEoi = Buffer.concat([
+      bareJpeg.subarray(0, 2),
+      apparentEoi,
+      bareJpeg.subarray(2, -2),
+      Buffer.of(0xff, 0x00, 0xd9),
+    ])
+    expect(() => inspect(noEoi)).toThrow('imageInvalid')
+    expect(() =>
+      inspect(
+        Buffer.concat([
+          bareJpeg.subarray(0, 2),
+          Buffer.of(0xff, 0xe3, 0x00, 0x30, 0xff, 0xd9),
+        ]),
+      ),
+    ).toThrow('imageInvalid')
+  })
+
+  it.each([
+    ['iCCP before sRGB', false],
+    ['sRGB before iCCP', true],
+  ] as const)(
+    'handles a PNG color profile conflict with %s',
+    (_order, srgbFirst) => {
+      const source = inspect(pngColorConflict(pngImage, srgbFirst))
+      expect(() => rewrite(source, retained)).toThrow('iccConflict')
+      const output = Buffer.from(
+        rewrite(source, { ...retained, keepIcc: false }),
+      )
+      const expected = Buffer.concat([
+        pngImage.subarray(0, 33),
+        pngRecord('sRGB', Buffer.of(1)),
+        pngImage.subarray(33),
+      ])
+      expect(output).toEqual(expected)
+      expect(metadataChanges(source, inspect(output)).removed).toEqual(['icc'])
+    },
+  )
+
+  it('keeps rejecting a malformed PNG sRGB chunk even when the ICC profile can be removed', () => {
+    const input = pngColorConflict(pngImage, true)
+    expect(() =>
+      inspect(
+        Buffer.concat([
+          input.subarray(0, 33),
+          pngRecord('sRGB', Buffer.of(4)),
+          input.subarray(46),
+        ]),
+      ),
+    ).toThrow('imageInvalid')
+  })
+
+  it('rejects duplicate orientation, invalid bounds, unknown critical chunks and PNG/WebP trailing data', () => {
     const record = pngRecord('eXIf', exifWithGps(6))
     const duplicate = Buffer.concat([
       pngImage.subarray(0, 33),
@@ -189,13 +262,15 @@ describe('image metadata cleanup', () => {
     ).toThrow('imageInvalid')
     for (const bytes of [bareJpeg, pngImage, webpImage]) {
       expect(() => inspect(bytes.subarray(0, -1))).toThrow('imageInvalid')
+    }
+    for (const bytes of [pngImage, webpImage]) {
       expect(() => inspect(Buffer.concat([bytes, Buffer.of(1)]))).toThrow(
         'imageInvalid',
       )
     }
   })
 
-  it('rejects APNG, animated WebP and MPF JPEG before producing a still', () => {
+  it('rejects APNG and animated WebP before producing a still', () => {
     expect(() =>
       inspect(
         Buffer.concat([
@@ -213,16 +288,38 @@ describe('image metadata cleanup', () => {
         ]),
       ),
     ).toThrow('animation')
-    expect(() =>
-      inspect(
-        Buffer.concat([
-          bareJpeg.subarray(0, 2),
-          jpegSegment(0xe2, Buffer.from('MPF\0')),
-          bareJpeg.subarray(2),
-        ]),
-      ),
-    ).toThrow('advancedImage')
   })
+
+  it.each([
+    ['MPF', jpegSegment(0xe2, Buffer.from('MPF\0'))],
+    [
+      'ISO gain map',
+      jpegSegment(0xe2, Buffer.from('urn:iso:std:iso:ts:21496:-1\0')),
+    ],
+    [
+      'XMP gain map',
+      jpegSegment(
+        0xe1,
+        Buffer.from(
+          'http://ns.adobe.com/xap/1.0/\0<rdf:Description xmlns:hdrgm="http://ns.adobe.com/hdr-gain-map/1.0/" hdrgm:Version="1.0" />',
+        ),
+      ),
+    ],
+  ] as const)(
+    'rejects JPEG with %s metadata even when the base image has a valid EOI',
+    (_kind, segment) => {
+      expect(() =>
+        inspect(
+          Buffer.concat([
+            bareJpeg.subarray(0, 2),
+            segment,
+            bareJpeg.subarray(2),
+            bareJpeg,
+          ]),
+        ),
+      ).toThrow('advancedImage')
+    },
+  )
 
   it('retains WebP alpha bytes and writes the animation-free feature flags', () => {
     const extended = webpRecord(

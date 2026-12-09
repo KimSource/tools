@@ -10,6 +10,7 @@ export type Metadata =
   | 'text'
   | 'icc'
   | 'other'
+  | 'trailing'
 
 export interface Part {
   bytes: Uint8Array
@@ -21,6 +22,7 @@ export interface Container extends Size {
   exif: Uint8Array[]
   canRotate: boolean
   iccValid?: boolean
+  iccConflict?: boolean
   pngProfile?: Uint8Array
 }
 

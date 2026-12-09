@@ -65,7 +65,10 @@ export function rewrite(
 ): Uint8Array<ArrayBuffer> {
   if (direction !== 'strip' && source.invalidOrientation)
     throw new Error('orientation')
-  if (keepIcc && source.container.iccValid === false) throw new Error('icc')
+  if (keepIcc) {
+    if (source.container.iccConflict) throw new Error('iccConflict')
+    if (source.container.iccValid === false) throw new Error('icc')
+  }
   const parts = source.container.parts
     .filter((part) => !part.metadata || (part.metadata === 'icc' && keepIcc))
     .map((part) => part.bytes)

@@ -74,10 +74,17 @@ export const ko = {
   'cleaner.meta.text': '텍스트 메타데이터',
   'cleaner.meta.icc': 'ICC 색상 프로필',
   'cleaner.meta.other': '기타 부가 데이터',
+  'cleaner.meta.trailing': 'JPEG 이미지 끝의 부가 데이터',
+  'cleaner.trailingHelp':
+    '결과에는 정지 사진만 담깁니다. 모션 포토의 동영상은 원본 파일에 그대로 남습니다.',
+  'cleaner.error.replacement':
+    '새 파일을 열 수 없습니다. 현재 선택된 파일은 “{filename}”입니다.',
   'cleaner.error.orientation':
     'EXIF 방향 정보가 손상되었거나 여러 값이 있습니다. 보정 없이 제거를 선택하세요.',
   'cleaner.error.icc':
     'ICC 프로필을 읽을 수 없습니다. ICC 유지 선택을 해제해 프로필을 제거하세요.',
+  'cleaner.error.iccConflict':
+    '이 PNG의 iCCP와 sRGB 청크가 충돌합니다. “ICC 색상 프로필 유지”를 해제하면 iCCP를 제거하고 sRGB를 유지할 수 있습니다.',
   'cleaner.error.advancedImage':
     '다중 이미지 또는 게인맵이 포함된 JPEG는 지원하지 않습니다.',
   'cleaner.error.advancedColor':

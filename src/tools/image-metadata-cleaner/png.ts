@@ -134,6 +134,7 @@ export function parsePng(bytes: Uint8Array): Container {
         parts,
         exif,
         iccValid,
+        iccConflict: seen.has('iCCP') && seen.has('sRGB'),
         pngProfile,
         canRotate: depth < 16 && !hdr,
       }
@@ -156,7 +157,6 @@ export function parsePng(bytes: Uint8Array): Container {
       const separator = payload.subarray(0, 80).indexOf(0)
       if (
         seen.has(name) ||
-        seen.has('sRGB') ||
         palette ||
         seen.has('IDAT') ||
         separator < 1 ||
@@ -201,7 +201,7 @@ export function parsePng(bytes: Uint8Array): Container {
         length !== colorLengths[name]
       )
         invalid()
-      if (name === 'sRGB' && (payload[0]! > 3 || seen.has('iCCP'))) invalid()
+      if (name === 'sRGB' && payload[0]! > 3) invalid()
       if (name === 'gAMA' && view(payload).getUint32(0) === 0) invalid()
       if (name === 'cICP' && (payload[2] !== 0 || payload[3]! > 1)) invalid()
       hdr ||=
