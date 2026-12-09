@@ -66,7 +66,7 @@ export async function readFileBytes(
   return new Uint8Array(await file.arrayBuffer())
 }
 
-export function decodeImage(file: File): Promise<ImageBitmap> {
+export function decodeImage(file: Blob): Promise<ImageBitmap> {
   return createImageBitmap(file, { imageOrientation: 'from-image' })
 }
 
