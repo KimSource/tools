@@ -26,6 +26,73 @@ export const en = {
     'No CID found. Use a URL with ?cid= or a full Google Maps place URL containing a CID.',
   'mapsCid.error.conflictingCid':
     'This URL contains different CIDs. Enter the CID you want directly.',
+  'tools.cleaner.title': 'Image Metadata Cleaner',
+  'tools.cleaner.description':
+    'Remove metadata from one still JPEG, PNG or WebP image on your device. The original file is kept.',
+  'cleaner.input': 'File and settings',
+  'cleaner.inputHelp':
+    'No file selected. Up to 10 MiB, 16 million pixels and 8,192 px per side.',
+  'cleaner.drop': 'Or drop an image here',
+  'cleaner.replace': 'Change file',
+  'cleaner.direction': 'Image orientation',
+  'cleaner.direction.keep': 'Keep orientation tag only',
+  'cleaner.direction.strip': 'Remove orientation · no correction',
+  'cleaner.direction.correct': 'Remove orientation · correct pixels',
+  'cleaner.direction.keepHelp':
+    'The display orientation is kept in viewers that read the EXIF orientation tag.',
+  'cleaner.direction.stripHelp':
+    'Without the tag, the image may look rotated or flipped.',
+  'cleaner.direction.pngHelp':
+    'Rotate or flip the pixels to keep the display orientation. Re-encoding may affect color or transparency.',
+  'cleaner.direction.lossyHelp':
+    'Rotate or flip the pixels to keep the display orientation. Re-encoding can change image quality or color.',
+  'cleaner.icc': 'Keep ICC color profile',
+  'cleaner.icc.keepHelp':
+    'A profile can contain information such as the manufacturer or a description.',
+  'cleaner.icc.removeHelp':
+    'Removing the color profile may change how colors appear.',
+  'cleaner.icc.correctHelp':
+    'Pixel correction uses the profile when decoding and writes an sRGB result without the original profile.',
+  'cleaner.clean': 'Clean metadata',
+  'cleaner.download': 'Download cleaned file',
+  'cleaner.empty': 'The cleaned image will appear here.',
+  'cleaner.changed':
+    'Settings changed. Clean the image again to get the new result.',
+  'cleaner.processing': 'Cleaning the image…',
+  'cleaner.ready': 'The cleaned image is ready to download.',
+  'cleaner.removed': 'Removed',
+  'cleaner.kept': 'Kept',
+  'cleaner.none': 'None',
+  'cleaner.unchanged': 'Cleaned without re-encoding the image data.',
+  'cleaner.reencoded': 'Pixel orientation corrected and image re-encoded.',
+  'cleaner.meta.exif': 'EXIF data other than orientation',
+  'cleaner.meta.orientation': 'EXIF orientation tag',
+  'cleaner.meta.xmp': 'XMP',
+  'cleaner.meta.iptc': 'IPTC / Photoshop data',
+  'cleaner.meta.comment': 'Comments',
+  'cleaner.meta.thumbnail': 'Embedded thumbnail',
+  'cleaner.meta.text': 'Text metadata',
+  'cleaner.meta.icc': 'ICC color profile',
+  'cleaner.meta.other': 'Other optional data',
+  'cleaner.meta.trailing': 'Data after the end of the JPEG image',
+  'cleaner.trailingHelp':
+    'The result contains only the still image. Any video from a motion photo stays in the original file.',
+  'cleaner.error.replacement':
+    'Could not open the new file. The current selection is “{filename}”.',
+  'cleaner.error.orientation':
+    'The EXIF orientation is invalid or ambiguous. Choose removal without correction.',
+  'cleaner.error.icc':
+    'The ICC profile could not be read. Clear the keep ICC option to remove it.',
+  'cleaner.error.iccConflict':
+    'This PNG contains conflicting iCCP and sRGB chunks. Clear “Keep ICC color profile” to remove iCCP and retain sRGB.',
+  'cleaner.error.advancedImage':
+    'Multi-picture or gain-map JPEG files are unsupported.',
+  'cleaner.error.advancedColor':
+    'Pixel correction is unavailable for 16-bit or HDR PNG. Choose another orientation option.',
+  'cleaner.error.encode':
+    'The corrected image could not be generated. Try an orientation option that preserves the image data.',
+  'cleaner.error.sameFormat':
+    'This browser cannot re-encode the image in the original format. Choose an orientation option without correction.',
   'tools.image.title': 'Image Editor / Converter',
   'tools.image.description': 'Resize and convert a still image on your device',
   'tag.image': 'Image',

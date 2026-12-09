@@ -1,6 +1,57 @@
 import { expect, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { imageFile } from './image-fixtures'
+import { metadataImage, records } from '../fixtures/image-metadata'
+
+test('cleans and downloads an image on the first offline visit to the metadata cleaner', async ({
+  page,
+  context,
+}) => {
+  const onlineToolRequests: string[] = []
+  page.on('request', (request) => {
+    if (
+      request.resourceType() === 'script' &&
+      request.url().includes('/assets/image-metadata-cleaner-')
+    )
+      onlineToolRequests.push(request.url())
+  })
+  await page.goto('/tools/')
+  const card = page.locator('[data-tool-id="image-metadata-cleaner"]')
+  await expect(
+    card.getByLabel('Available offline', { exact: true }),
+  ).toBeVisible()
+  expect(onlineToolRequests).toEqual([])
+  const input = await imageFile(page)
+  await context.setOffline(true)
+  await page.reload()
+  await page.getByRole('searchbox', { name: 'Search tools' }).fill('EXIF')
+  await card.getByRole('button', { name: 'Open' }).click()
+  await expect(
+    page.getByRole('heading', { name: 'Image Metadata Cleaner' }),
+  ).toBeVisible()
+  await page.reload()
+  await page
+    .locator('image-metadata-cleaner-tool input[type=file]')
+    .setInputFiles({
+      ...input,
+      buffer: metadataImage(input.buffer, 'png'),
+    })
+  await page.getByLabel('Remove orientation · no correction').check()
+  await page.getByRole('button', { name: 'Clean metadata' }).click()
+  await expect(page.getByAltText('Result image preview')).toBeVisible()
+  const downloaded = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Download cleaned file' }).click()
+  const download = await downloaded
+  expect(download.suggestedFilename()).toBe('source-cleaned.png')
+  const bytes = await readFile((await download.path())!)
+  const chunks = records(bytes, 'png')
+  for (const name of ['eXIf', 'tEXt', 'vpAg']) {
+    expect(chunks.map((chunk) => chunk.name)).not.toContain(name)
+  }
+  expect(chunks.filter((chunk) => chunk.name === 'IDAT')).toEqual(
+    records(input.buffer, 'png').filter((chunk) => chunk.name === 'IDAT'),
+  )
+})
 
 test('loads the manifest and works offline after the service worker is ready', async ({
   page,

@@ -14,6 +14,7 @@ export default defineConfig({
     '**/random-string-generator.spec.ts',
     '**/qr-code.spec.ts',
     '**/image-editor-converter.spec.ts',
+    '**/image-metadata-cleaner.spec.ts',
     '**/markdown-preview.spec.ts',
     '**/url-encoder.spec.ts',
     '**/unix-timestamp-converter.spec.ts',

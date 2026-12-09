@@ -2,15 +2,15 @@
 
 **입력 데이터는 사용자의 기기 안에서만 처리합니다. 서버로 전송하지 않습니다.**
 
-브라우저에서 사용하는 작은 유틸리티 모음입니다. 현재 JSON Formatter, Base64 인코더·디코더, Hash Generator, URL 인코더·디코더, Unix Timestamp Converter, Color Converter, Random String Generator, Date Calculator, Time Zone Converter, QR Code, Markdown Preview, Image Editor / Converter, Google Maps CID 추출기를 제공합니다.
+브라우저에서 사용하는 작은 유틸리티 모음입니다. 현재 JSON Formatter, Base64 인코더·디코더, Hash Generator, URL 인코더·디코더, Unix Timestamp Converter, Color Converter, Random String Generator, Date Calculator, Time Zone Converter, QR Code, Markdown Preview, Image Editor / Converter, 이미지 메타데이터 클리너, Google Maps CID 추출기를 제공합니다.
 
 **[Local Tools 사용하기](https://kimsource.github.io/tools/)** · [JSON Formatter 바로 열기](https://kimsource.github.io/tools/#/json-formatter) · [Base64 바로 열기](https://kimsource.github.io/tools/#/base64) · [Hash Generator 바로 열기](https://kimsource.github.io/tools/#/hash-generator) · [URL 인코더 / 디코더 바로 열기](https://kimsource.github.io/tools/#/url-encoder) · [Unix Timestamp Converter 바로 열기](https://kimsource.github.io/tools/#/unix-timestamp-converter) · [Color Converter 바로 열기](https://kimsource.github.io/tools/#/color-converter) · [Random String Generator 바로 열기](https://kimsource.github.io/tools/#/random-string-generator)
 
-[Date Calculator 바로 열기](https://kimsource.github.io/tools/#/date-calculator) · [Image Editor / Converter 바로 열기](https://kimsource.github.io/tools/#/image-editor-converter) · [Google Maps CID 추출기 바로 열기](https://kimsource.github.io/tools/#/google-maps-cid)
+[Date Calculator 바로 열기](https://kimsource.github.io/tools/#/date-calculator) · [Image Editor / Converter 바로 열기](https://kimsource.github.io/tools/#/image-editor-converter) · [이미지 메타데이터 클리너 바로 열기](https://kimsource.github.io/tools/#/image-metadata-cleaner) · [Google Maps CID 추출기 바로 열기](https://kimsource.github.io/tools/#/google-maps-cid)
 
 ## 데이터 처리
 
-- JSON 파싱·변환, Base64 인코딩·디코딩, 해시 생성, URL 변환, 시간 변환, 색상 변환, 문자열 생성, 날짜 계산과 이미지 편집·변환은 브라우저 안에서 실행됩니다. 입력과 결과를 서버에 업로드하지 않습니다.
+- JSON 파싱·변환, Base64 인코딩·디코딩, 해시 생성, URL 변환, 시간 변환, 색상 변환, 문자열 생성, 날짜 계산과 이미지 편집·변환·메타데이터 정리는 브라우저 안에서 실행됩니다. 입력과 결과를 서버에 업로드하지 않습니다.
 - 입력과 결과는 자동으로 영구 저장하지 않습니다. 새로고침하거나 도구 화면을 떠나면 사라질 수 있습니다.
 - 복사와 다운로드는 사용자가 버튼을 눌렀을 때만 실행됩니다.
 - 언어와 테마 설정만 브라우저의 `localStorage`에 저장합니다.
@@ -108,6 +108,16 @@
 - 기본값: 원본 크기·포맷, 비율 유지 켜짐, 확대 허용 꺼짐, 품질 90%, JPG 배경 흰색
 - 입력·설정·결과는 현재 도구 화면의 메모리에만 유지하고 자동 저장·서버 전송하지 않음
 
+### 이미지 메타데이터 클리너
+
+- JPEG·PNG·WebP 정지 이미지 한 장을 선택하거나 드롭하고 파일명·실제 포맷·가로×세로·용량 확인
+- EXIF의 위치·촬영 정보와 내장 썸네일, XMP, IPTC, 댓글, 텍스트 및 알 수 없는 부가 데이터를 제거하고 결과에 실제 제거·유지한 항목 표시
+- 유효한 JPEG 종료 마커 뒤의 부가 데이터도 제거합니다. 모션 포토는 정지 사진만 다운로드되며, 동영상은 원본 파일에 그대로 남습니다.
+- 방향은 **방향 태그만 유지**(기본값), **방향 제거 · 보정 없음**, **방향 제거 · 픽셀 보정** 중 선택. ICC 색상 프로필은 기본 유지하며 제거 선택 가능
+- 방향 보정이 필요한 경우에만 원본 형식으로 재인코딩. 다른 경우에는 압축 이미지 데이터와 투명도에 필요한 데이터를 그대로 유지
+- 결과 미리보기와 같은 파일을 `원본이름-cleaned.확장자`로 다운로드. 원본을 유지하고, 입력과 결과는 기기 안에서 처리하며 자동 저장하지 않음
+- 앱 캐시 준비 후 오프라인에서 첫 진입부터 다운로드까지 사용 가능
+
 ### Markdown Preview
 
 - Markdown을 입력하며 표와 코드 하이라이팅을 실시간 미리보기하고 원문을 `.md` 파일로 다운로드
@@ -141,6 +151,11 @@
 새 버전이 준비되면 업데이트 버튼이 표시됩니다. 버튼을 누르면 현재 입력이 사라질 수 있다는 안내를 보여주며, 취소하면 작업을 계속할 수 있습니다. 업데이트를 수락하면 새 버전으로 자동 갱신합니다. 보관할 입력이나 결과는 갱신 전에 복사하거나 다운로드해 두세요.
 
 ### 현재 제한
+
+- 이미지 메타데이터 클리너의 입력 제한은 파일당 10 MiB, 1,600만 픽셀, 각 변 1–8,192px입니다. GIF, APNG(단일 프레임 포함), 애니메이션 WebP, MPO·게인맵 JPEG 및 손상된 컨테이너를 거부합니다. 손상된 방향 정보나 ICC가 있어도 컨테이너 구조가 유효하면 해당 항목을 제거하는 설정으로 처리할 수 있습니다.
+- 방향은 EXIF의 기본 이미지 방향 태그를 기준으로 적용합니다. PNG와 WebP의 방향 태그는 뷰어에 따라 해석이 다를 수 있습니다. 픽셀 보정은 16비트·HDR PNG와 같은 형식의 인코더를 제공하지 않는 브라우저에서 제한됩니다. 보정 시 sRGB로 재인코딩하고 원본 ICC를 제거하므로 색상이 달라질 수 있으며, JPEG·WebP의 화질도 달라질 수 있습니다.
+- 색상 프로필을 유지하면 프로필 안의 설명·제조사 정보도 유지될 수 있습니다. 메타데이터 정리 후에도 이미지 픽셀에 보이는 정보는 남습니다.
+- PNG에 `iCCP`와 `sRGB`가 함께 있으면 청크 순서와 관계없이 충돌을 안내합니다. ICC 유지를 해제하면 두 청크 중 `iCCP`만 제거하며, 픽셀 보정을 하지 않을 경우 기존 `sRGB`와 압축 이미지 데이터를 그대로 유지합니다.
 
 - Image Editor / Converter는 파일당 최대 **10 MiB (10 × 1024 × 1024 바이트)**, **1,600만 픽셀**, **가로·세로 각각 1–8,192px**의 정지 이미지를 지원하며 출력에도 같은 픽셀 제한을 적용합니다. 크기·애니메이션 여부를 파일 내용에서 먼저 검사하고 브라우저 디코딩 후 크기를 재확인합니다. APNG(단일 프레임 컨테이너 포함)·애니메이션 WebP·GIF는 거부하며 첫 프레임 추출도 제공하지 않습니다.
 - 이미지 방향은 브라우저의 `createImageBitmap` 디코딩을 따릅니다. EXIF·ICC 등 원본 메타데이터 보존, 정확한 색상 재현, 동일 품질 값의 브라우저 간 동일 결과는 보장하지 않습니다. 브라우저에서 지원하지 않는 출력은 선택할 수 없으며 실제 MIME·시그니처가 요청 포맷과 다르면 다운로드를 제공하지 않습니다. PNG는 품질 조절이나 전용 무손실 최적화를 제공하지 않습니다. 결과 용량이 원본보다 커질 수도 있습니다.
@@ -213,6 +228,8 @@ Linux에서 브라우저 시스템 의존성도 설치하려면 `npx playwright 
 | `npm run e2e:pages`  | 실제 Pages 배포의 manifest scope와 오프라인 JSON 변환                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 
 `e2e:smoke`와 `e2e:pwa`는 먼저 `npm run build`를 실행해야 합니다. `e2e:pwa`는 설치 지연·실패 검증을 위해 3003 포트도 사용합니다. 개발 서버 테스트는 3000, production 테스트는 3001, A/B 업데이트 테스트는 3002 포트를 사용합니다.
+
+이미지 메타데이터 클리너는 Vitest에서 컨테이너 구조·EXIF·ICC·메타데이터 제거·압축 데이터 보존을 확인합니다. Playwright는 세 포맷의 실제 다운로드, JPEG 후행 데이터 제거, 두 청크 순서의 PNG 색상 충돌, 파일 교체 실패, 방향 값 1–8의 픽셀 배치, 모바일·키보드를 검증합니다. `e2e:pwa`는 캐시 준비 후 미방문 클리너를 오프라인으로 열고 새로고침한 뒤 정리와 다운로드를 확인합니다.
 
 업데이트와 실제 배포는 별도로 검증할 수 있습니다.
 

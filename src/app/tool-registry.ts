@@ -90,6 +90,35 @@ const copyButtonOfflineAssets = [
 
 export const toolRegistry: readonly ToolDefinition[] = [
   {
+    id: 'image-metadata-cleaner',
+    category: 'image-design',
+    tags: ['image'],
+    keywords: [
+      'image',
+      'metadata',
+      'exif',
+      'xmp',
+      'iptc',
+      'gps',
+      'privacy',
+      'jpeg',
+      'png',
+      'webp',
+      '이미지',
+      '사진',
+      '메타데이터',
+      '위치 정보',
+      '개인정보',
+    ],
+    titleKey: 'tools.cleaner.title',
+    descriptionKey: 'tools.cleaner.description',
+    elementTag: 'image-metadata-cleaner-tool',
+    offlineAssetPatterns: ['image-metadata-cleaner-', 'files-'],
+    load: async () => {
+      await import('../tools/image-metadata-cleaner')
+    },
+  },
+  {
     id: 'google-maps-cid',
     category: 'text-data',
     tags: ['map', 'query'],

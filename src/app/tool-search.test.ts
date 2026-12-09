@@ -23,6 +23,7 @@ describe('tool search', () => {
     )
     expect(ids('색상')).toContain('color-converter')
     expect(ids('HSL', 'image-design')).toContain('color-converter')
+    expect(ids('사진 EXIF', 'image-design')).toContain('image-metadata-cleaner')
   })
   it('combines all query terms with the category', () => {
     expect(ids('  UTF-8   decode ', 'text-data')).toContain('base64')
@@ -37,6 +38,7 @@ describe('tool search', () => {
       'unix-timestamp-converter',
     ])
     expect(ids('', 'image-design')).toEqual([
+      'image-metadata-cleaner',
       'image-editor-converter',
       'qr-code',
       'color-converter',

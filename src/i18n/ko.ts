@@ -29,6 +29,70 @@ export const ko = {
     'CID를 찾지 못했습니다. ?cid=가 있는 URL이나 CID가 포함된 전체 장소 URL을 입력하세요.',
   'mapsCid.error.conflictingCid':
     'URL에 서로 다른 CID가 있습니다. 필요한 CID를 직접 입력하세요.',
+  'tools.cleaner.title': '이미지 메타데이터 클리너',
+  'tools.cleaner.description':
+    'JPEG·PNG·WebP 정지 이미지 한 장의 메타데이터를 기기에서 정리합니다. 원본 파일은 그대로 유지됩니다.',
+  'cleaner.input': '파일 및 설정',
+  'cleaner.inputHelp':
+    '선택한 파일 없음. 최대 10 MiB, 1,600만 픽셀, 각 변 8,192px까지 지원합니다.',
+  'cleaner.drop': '또는 이미지를 여기로 드롭',
+  'cleaner.replace': '파일 바꾸기',
+  'cleaner.direction': '방향 처리',
+  'cleaner.direction.keep': '방향 태그만 유지',
+  'cleaner.direction.strip': '방향 제거 · 보정 없음',
+  'cleaner.direction.correct': '방향 제거 · 픽셀 보정',
+  'cleaner.direction.keepHelp':
+    'EXIF 방향 태그를 읽는 뷰어에서 표시 방향이 유지됩니다.',
+  'cleaner.direction.stripHelp':
+    '태그를 제거하면 사진이 돌아가거나 뒤집혀 보일 수 있습니다.',
+  'cleaner.direction.pngHelp':
+    '표시 방향을 유지하도록 픽셀을 회전하거나 뒤집습니다. 재인코딩으로 색상이나 투명도가 달라질 수 있습니다.',
+  'cleaner.direction.lossyHelp':
+    '표시 방향을 유지하도록 픽셀을 회전하거나 뒤집습니다. 재압축으로 화질이나 색상이 달라질 수 있습니다.',
+  'cleaner.icc': 'ICC 색상 프로필 유지',
+  'cleaner.icc.keepHelp': '프로필에 제조사나 설명 정보가 남을 수 있습니다.',
+  'cleaner.icc.removeHelp': '프로필을 제거하면 색상이 달라질 수 있습니다.',
+  'cleaner.icc.correctHelp':
+    '픽셀 보정은 색상 프로필을 적용해 읽고, 원본 프로필을 제거한 sRGB 결과를 만듭니다.',
+  'cleaner.clean': '메타데이터 정리',
+  'cleaner.download': '정리한 파일 다운로드',
+  'cleaner.empty': '정리 결과가 여기에 표시됩니다.',
+  'cleaner.changed': '설정이 변경되었습니다. 다시 정리해 주세요.',
+  'cleaner.processing': '이미지를 정리하는 중…',
+  'cleaner.ready': '정리한 이미지를 다운로드할 수 있습니다.',
+  'cleaner.removed': '제거됨',
+  'cleaner.kept': '유지됨',
+  'cleaner.none': '없음',
+  'cleaner.unchanged': '이미지 데이터를 재인코딩하지 않고 정리했습니다.',
+  'cleaner.reencoded': '픽셀 방향을 보정하고 이미지를 재인코딩했습니다.',
+  'cleaner.meta.exif': '방향 외 EXIF 정보',
+  'cleaner.meta.orientation': 'EXIF 방향 태그',
+  'cleaner.meta.xmp': 'XMP',
+  'cleaner.meta.iptc': 'IPTC / Photoshop 정보',
+  'cleaner.meta.comment': '댓글',
+  'cleaner.meta.thumbnail': '내장 썸네일',
+  'cleaner.meta.text': '텍스트 메타데이터',
+  'cleaner.meta.icc': 'ICC 색상 프로필',
+  'cleaner.meta.other': '기타 부가 데이터',
+  'cleaner.meta.trailing': 'JPEG 이미지 끝의 부가 데이터',
+  'cleaner.trailingHelp':
+    '결과에는 정지 사진만 담깁니다. 모션 포토의 동영상은 원본 파일에 그대로 남습니다.',
+  'cleaner.error.replacement':
+    '새 파일을 열 수 없습니다. 현재 선택된 파일은 “{filename}”입니다.',
+  'cleaner.error.orientation':
+    'EXIF 방향 정보가 손상되었거나 여러 값이 있습니다. 보정 없이 제거를 선택하세요.',
+  'cleaner.error.icc':
+    'ICC 프로필을 읽을 수 없습니다. ICC 유지 선택을 해제해 프로필을 제거하세요.',
+  'cleaner.error.iccConflict':
+    '이 PNG의 iCCP와 sRGB 청크가 충돌합니다. “ICC 색상 프로필 유지”를 해제하면 iCCP를 제거하고 sRGB를 유지할 수 있습니다.',
+  'cleaner.error.advancedImage':
+    '다중 이미지 또는 게인맵이 포함된 JPEG는 지원하지 않습니다.',
+  'cleaner.error.advancedColor':
+    '16비트 또는 HDR PNG는 픽셀 보정을 지원하지 않습니다. 다른 방향 처리 옵션을 선택하세요.',
+  'cleaner.error.encode':
+    '보정 결과를 만들 수 없습니다. 이미지 데이터를 유지하는 방향 처리 옵션을 선택해 주세요.',
+  'cleaner.error.sameFormat':
+    '이 브라우저는 원본 형식으로 재인코딩할 수 없습니다. 픽셀 보정 없이 정리해 주세요.',
   'tools.image.title': '이미지 편집 / 변환',
   'tools.image.description': '정지 이미지의 크기와 포맷을 기기 안에서 변환',
   'tag.image': '이미지',
