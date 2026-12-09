@@ -474,33 +474,54 @@ test('opens the date calculator for the first time offline', async ({
   await expect(page.getByLabel('Result', { exact: true })).toHaveValue(/2 Days/)
 })
 
-test('generates and reads a QR code on the first offline visit', async ({
-  page,
-  context,
-}) => {
-  await page.goto('/tools/')
-  await page.evaluate(async () => {
-    await navigator.serviceWorker.ready
+for (const { type, label, input, payload } of [
+  {
+    type: 'Text / URL',
+    label: 'Text or URL',
+    input: 'offline QR',
+    payload: 'offline QR',
+  },
+  {
+    type: 'Email',
+    label: 'Recipient (required)',
+    input: 'offline+qr@예시.com',
+    payload: 'mailto:offline%2Bqr@xn--vv4b11d.com',
+  },
+]) {
+  test(`generates and reads a QR code from ${type} on the first offline visit`, async ({
+    page,
+    context,
+  }) => {
+    await page.goto('/tools/')
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready
+    })
+    await page.reload()
+    await expect(
+      page
+        .locator('[data-tool-id="qr-code"]')
+        .getByLabel('Available offline', { exact: true }),
+    ).toBeVisible()
+    await context.setOffline(true)
+    await page.goto('/tools/#/qr-code')
+    await page.getByRole('radio', { name: type, exact: true }).check()
+    await page.getByLabel(label).fill(input)
+    await page.getByRole('button', { name: 'Generate QR code' }).click()
+    const png = page.waitForEvent('download')
+    await page.getByRole('button', { name: 'Download PNG' }).click()
+    const buffer = await readFile((await (await png).path())!)
+    const svg = page.waitForEvent('download')
+    await page.getByRole('button', { name: 'Download SVG' }).click()
+    expect(await readFile((await (await svg).path())!, 'utf8')).toContain(
+      '<svg',
+    )
+    await page.getByRole('button', { name: 'Read', exact: true }).click()
+    await page
+      .getByLabel('Choose an image')
+      .setInputFiles({ name: 'qr.png', mimeType: 'image/png', buffer })
+    await expect(page.getByLabel('QR content')).toHaveValue(payload)
   })
-  await page.reload()
-  await expect(
-    page
-      .locator('[data-tool-id="qr-code"]')
-      .getByLabel('Available offline', { exact: true }),
-  ).toBeVisible()
-  await context.setOffline(true)
-  await page.goto('/tools/#/qr-code')
-  await page.getByLabel('Text or URL').fill('offline QR')
-  await page.getByRole('button', { name: 'Generate QR code' }).click()
-  const download = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Download PNG' }).click()
-  const buffer = await readFile((await (await download).path())!)
-  await page.getByRole('button', { name: 'Read', exact: true }).click()
-  await page
-    .getByLabel('Choose an image')
-    .setInputFiles({ name: 'qr.png', mimeType: 'image/png', buffer })
-  await expect(page.getByLabel('QR content')).toHaveValue('offline QR')
-})
+}
 
 test('opens Markdown preview for the first time offline', async ({
   page,
