@@ -209,6 +209,8 @@ export const en = {
   'pwa.offlinePreparing': 'Preparing offline',
   'pwa.offlineFailed': 'Offline preparation failed',
   'pwa.offlineUnknown': 'Offline status unavailable',
+  'pwa.updatePreparing': 'Preparing update',
+  'pwa.updateOfflineNote': 'The current version is still available offline.',
   'pwa.updateAvailable': 'A new version is available',
   'pwa.update': 'Update',
   'settings.language': 'Language',

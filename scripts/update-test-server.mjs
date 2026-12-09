@@ -10,6 +10,10 @@ const root = fileURLToPath(new URL('..', import.meta.url))
 const fixtures = join(root, '.tmp', 'pwa-update')
 const port = 3002
 let version = 'a'
+let releaseUpdateDocument
+const updateDocumentReady = new Promise((resolve) => {
+  releaseUpdateDocument = resolve
+})
 
 function runBuild(buildVersion) {
   return new Promise((resolve, reject) => {
@@ -71,11 +75,20 @@ function serveFile(request, response) {
 }
 
 await prepareFixtures()
-createServer((request, response) => {
+createServer(async (request, response) => {
   if (request.url === '/__e2e/switch-to-b') {
     version = 'b'
     response.end('ok')
     return
+  }
+  if (request.url === '/__e2e/release-update-document') {
+    releaseUpdateDocument()
+    response.end('ok')
+    return
+  }
+  const pathname = new URL(request.url, 'http://localhost').pathname
+  if (version === 'b' && pathname === '/tools/index.html') {
+    await updateDocumentReady
   }
   serveFile(request, response)
 }).listen(port, '127.0.0.1', () =>

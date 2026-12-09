@@ -212,6 +212,8 @@ export const ko = {
   'pwa.offlinePreparing': '오프라인 준비 중',
   'pwa.offlineFailed': '오프라인 준비 실패',
   'pwa.offlineUnknown': '오프라인 상태 확인 불가',
+  'pwa.updatePreparing': '업데이트 준비 중',
+  'pwa.updateOfflineNote': '현재 버전은 오프라인에서 계속 사용할 수 있어요.',
   'pwa.updateAvailable': '새 버전 사용 가능',
   'pwa.update': '업데이트',
   'settings.language': '언어',

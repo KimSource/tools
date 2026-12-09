@@ -1,12 +1,11 @@
 import '@awesome.me/webawesome/dist/components/dropdown/dropdown.js'
 import '@awesome.me/webawesome/dist/components/dropdown-item/dropdown-item.js'
 import '@awesome.me/webawesome/dist/components/icon/icon.js'
-import { LitElement, css } from 'lit'
-import { html } from 'lit'
+import { LitElement, css, html, nothing, svg } from 'lit'
 import { customElement, property } from 'lit/decorators.js'
 import { t, type LocalePreference } from '../i18n/i18n'
 import { type Theme } from '../theme/theme'
-import { type OfflinePreparation } from '../services/pwa'
+import { type OfflinePreparation, type UpdateState } from '../services/pwa'
 
 const iconDirectory = `${import.meta.env.BASE_URL}font-awesome/`
 const headerIcons = {
@@ -15,10 +14,22 @@ const headerIcons = {
   moon: `${iconDirectory}moon.svg`,
   check: `${iconDirectory}check.svg`,
 }
+const preparationLabels = {
+  ready: 'pwa.offlineReady',
+  preparing: 'pwa.offlinePreparing',
+  failed: 'pwa.offlineFailed',
+  unknown: 'pwa.offlineUnknown',
+} as const
+const preparationPaths = {
+  ready: 'm8 12 2.6 2.6L16.5 9',
+  preparing: 'M12 7v9m-3-3 3 3 3-3',
+  failed: 'M12 7v6m0 4h.01',
+  unknown: 'M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.2-1.5 2.5M12 17h.01',
+}
 
 @customElement('app-header')
 export class AppHeader extends LitElement {
-  @property({ type: Boolean }) updateAvailable = false
+  @property() updateState: UpdateState = 'idle'
   @property() offlinePreparation: OfflinePreparation = 'unknown'
   @property() localePreference: LocalePreference = 'system'
   @property() themePreference: Theme = 'system'
@@ -55,21 +66,28 @@ export class AppHeader extends LitElement {
   }
 
   render() {
+    const preparingUpdate = this.updateState === 'preparing'
+    const preparation = this.offlinePreparation
     return html`<header class="header">
       <a class="brand" href="/tools/">${t('app.name')}</a>
       <div class="actions">
-        <div class="preparation ${this.offlinePreparation}" aria-live="polite">
+        <div
+          class="preparation ${preparingUpdate ? 'preparing' : preparation}"
+          aria-live="polite"
+          aria-atomic="true"
+        >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <circle class="ring" cx="12" cy="12" r="9" />
-            <path
-              d=${this.offlinePreparation === 'ready' ? 'm8 12 2.6 2.6L16.5 9' : this.offlinePreparation === 'preparing' ? 'M12 7v9m-3-3 3 3 3-3' : this.offlinePreparation === 'failed' ? 'M12 7v6m0 4h.01' : 'M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.2-1.5 2.5M12 17h.01'}
-            />
+            ${preparingUpdate ? nothing : svg`<path d=${preparationPaths[preparation]} />`}
           </svg>
-          <span
-            >${t(this.offlinePreparation === 'ready' ? 'pwa.offlineReady' : this.offlinePreparation === 'preparing' ? 'pwa.offlinePreparing' : this.offlinePreparation === 'failed' ? 'pwa.offlineFailed' : 'pwa.offlineUnknown')}</span
-          >
+          <span class="preparation-copy">
+            <span
+              >${t(preparingUpdate ? 'pwa.updatePreparing' : preparationLabels[preparation])}</span
+            >
+            ${preparingUpdate && preparation === 'ready' ? html`<small class="preparation-note">${t('pwa.updateOfflineNote')}</small>` : nothing}
+          </span>
         </div>
-        ${this.updateAvailable ? html`<wa-button variant="brand" size="s" title=${t('pwa.updateAvailable')} @click=${() => this.requestUpdateAction()}>${t('pwa.update')}</wa-button>` : ''}
+        ${this.updateState === 'ready' ? html`<wa-button variant="brand" size="s" title=${t('pwa.updateAvailable')} @click=${() => this.requestUpdateAction()}>${t('pwa.update')}</wa-button>` : nothing}
         <wa-dropdown @wa-select=${this.requestLocaleChange}>
           <wa-button
             slot="trigger"
@@ -144,6 +162,14 @@ export class AppHeader extends LitElement {
       gap: 6px;
       color: light-dark(#8a5b00, #ffd477);
       font-size: 0.875rem;
+      min-width: 0;
+    }
+    .preparation-copy {
+      display: grid;
+    }
+    .preparation-note {
+      color: var(--app-muted);
+      font-size: 0.75rem;
     }
     .preparation.ready {
       color: light-dark(#187342, #75dba2);
@@ -191,6 +217,9 @@ export class AppHeader extends LitElement {
     @media (max-width: 600px) {
       .preparation span {
         font-size: 0.75rem;
+      }
+      .actions {
+        max-width: 100%;
       }
       .header {
         flex-wrap: wrap;

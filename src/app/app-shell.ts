@@ -31,10 +31,10 @@ import {
 import {
   applyUpdate,
   getCachedToolIds,
-  isUpdateAvailable,
   getOfflinePreparation,
+  getUpdateState,
   subscribeToOfflinePreparation,
-  subscribeToPwa,
+  subscribeToUpdateState,
 } from '../services/pwa'
 
 @customElement('app-shell')
@@ -47,9 +47,8 @@ export class AppShell extends LitElement {
   private unsubscribe?: () => void
   private unsubscribeLocale?: () => void
   private unsubscribeTheme?: () => void
-  private unsubscribePwa?: () => void
+  private unsubscribeUpdate?: () => void
   private unsubscribePreparation?: () => void
-  private updateAvailable = isUpdateAvailable()
   private confirmUpdateOpen = false
   private offlineReady = new Set<string>()
   private offlineChecked = false
@@ -63,10 +62,7 @@ export class AppShell extends LitElement {
     })
     this.unsubscribeLocale = subscribeToLocale(() => this.requestUpdate())
     this.unsubscribeTheme = subscribeToTheme(() => this.requestUpdate())
-    this.unsubscribePwa = subscribeToPwa(() => {
-      this.updateAvailable = true
-      this.requestUpdate()
-    })
+    this.unsubscribeUpdate = subscribeToUpdateState(() => this.requestUpdate())
     this.unsubscribePreparation = subscribeToOfflinePreparation(() => {
       this.requestUpdate()
       if (getOfflinePreparation() === 'ready') void this.refreshOfflineStatus()
@@ -92,7 +88,7 @@ export class AppShell extends LitElement {
     this.unsubscribe?.()
     this.unsubscribeLocale?.()
     this.unsubscribeTheme?.()
-    this.unsubscribePwa?.()
+    this.unsubscribeUpdate?.()
     this.unsubscribePreparation?.()
     super.disconnectedCallback()
   }
@@ -278,7 +274,7 @@ export class AppShell extends LitElement {
   }
   render() {
     return html`<app-header
-        .updateAvailable=${this.updateAvailable}
+        .updateState=${getUpdateState()}
         .offlinePreparation=${getOfflinePreparation() === 'ready' ? (!this.offlineChecked || this.offlineUnknown ? 'unknown' : this.offlineReady.size === toolRegistry.length ? 'ready' : 'unknown') : getOfflinePreparation()}
         .localePreference=${getLocalePreference()}
         .themePreference=${getTheme()}
